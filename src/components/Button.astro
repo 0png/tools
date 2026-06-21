@@ -1,0 +1,58 @@
+---
+import Icon from "@/components/Icon.astro";
+
+type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Size = "small" | "medium" | "large";
+
+interface Props {
+  class?: string;
+  disabled?: boolean;
+  endIcon?: Parameters<typeof Icon>[0]["name"];
+  href?: string;
+  loading?: boolean;
+  size?: Size;
+  startIcon?: Parameters<typeof Icon>[0]["name"];
+  target?: string;
+  type?: "button" | "submit" | "reset";
+  variant?: Variant;
+}
+
+const {
+  class: className,
+  disabled = false,
+  endIcon,
+  href,
+  loading = false,
+  size = "medium",
+  startIcon,
+  target,
+  type = "button",
+  variant = "primary",
+} = Astro.props;
+
+const Tag = href ? "a" : "button";
+const isDisabled = disabled || loading;
+---
+
+<Tag
+  class:list={[
+    "button",
+    `button--${variant}`,
+    `button--${size}`,
+    className,
+  ]}
+  href={href}
+  target={href ? target : undefined}
+  rel={target === "_blank" ? "noreferrer" : undefined}
+  type={href ? undefined : type}
+  disabled={href ? undefined : isDisabled}
+  aria-disabled={href && isDisabled ? "true" : undefined}
+  tabindex={href && isDisabled ? "-1" : undefined}
+  data-loading={loading ? "true" : undefined}
+>
+  {loading ? <Icon name="loader" class="button__spinner" /> : startIcon && <Icon name={startIcon} />}
+  <span class="button__label">
+    <slot />
+  </span>
+  {endIcon && !loading && <Icon name={endIcon} />}
+</Tag>

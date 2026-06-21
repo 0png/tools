@@ -1,0 +1,109 @@
+---
+import { themeLabels, themeOptions, themeStorageKey } from "@/lib/theme";
+import type { Locale } from "@/i18n/site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const labels = themeLabels[locale];
+---
+
+<fieldset class="theme-toggle" data-theme-controls>
+  <legend class="theme-toggle__legend">{labels.legend}</legend>
+  <div class="theme-toggle__group" role="group" aria-label={labels.legend}>
+    {themeOptions.map((option) => (
+      <button
+        type="button"
+        class="theme-toggle__button"
+        data-theme-option={option}
+        aria-pressed={option === "system" ? "true" : "false"}
+        aria-label={labels[option]}
+        title={labels[option]}
+      >
+        {labels[option]}
+      </button>
+    ))}
+  </div>
+</fieldset>
+
+<script is:inline define:vars={{ themeStorageKey }}>
+  (() => {
+    const root = document.documentElement;
+    const controls = document.querySelectorAll("[data-theme-controls]");
+
+    if (!controls.length) {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const readPreference = () => {
+      try {
+        const value = window.localStorage.getItem(themeStorageKey);
+        if (value === "light" || value === "dark" || value === "system") {
+          return value;
+        }
+      } catch {
+        return "system";
+      }
+
+      return "system";
+    };
+
+    const resolveTheme = (preference) =>
+      preference === "system" ? (mediaQuery.matches ? "dark" : "light") : preference;
+
+    const syncButtons = (preference) => {
+      controls.forEach((control) => {
+        control.querySelectorAll("[data-theme-option]").forEach((button) => {
+          const active = button.dataset.themeOption === preference;
+          button.setAttribute("aria-pressed", String(active));
+          button.dataset.active = String(active);
+        });
+      });
+    };
+
+    const applyPreference = (preference, persist) => {
+      const resolved = resolveTheme(preference);
+      root.dataset.themePreference = preference;
+      root.dataset.theme = resolved;
+      root.style.colorScheme = resolved;
+
+      if (persist) {
+        try {
+          window.localStorage.setItem(themeStorageKey, preference);
+        } catch {}
+      }
+
+      syncButtons(preference);
+    };
+
+    controls.forEach((control) => {
+      if (control.dataset.bound === "true") {
+        return;
+      }
+
+      control.dataset.bound = "true";
+
+      control.querySelectorAll("[data-theme-option]").forEach((button) => {
+        button.addEventListener("click", () => {
+          applyPreference(button.dataset.themeOption ?? "system", true);
+        });
+      });
+    });
+
+    if (!window.__toolsThemeMediaListenerBound) {
+      mediaQuery.addEventListener("change", () => {
+        if (readPreference() === "system") {
+          applyPreference("system", false);
+        }
+      });
+
+      window.__toolsThemeMediaListenerBound = true;
+    }
+
+    syncButtons(readPreference());
+  })();
+</script>

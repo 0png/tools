@@ -1,0 +1,24 @@
+---
+import Card from "@/components/Card.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "zh-TW";
+const copy = getCopy(locale);
+---
+
+<BaseLayout locale={locale} title="條款 | 0png / tools" description={copy.pages.terms.lead}>
+  <PageIntro
+    eyebrow={copy.pages.terms.eyebrow}
+    title={copy.pages.terms.title}
+    lead={copy.pages.terms.lead}
+  >
+    <Card>
+      <p class="card__copy">
+        正式條款會在需求流程、文件與 production 行為定稿後補齊。現在先讓全站殼層可
+        以對應到真實路由。
+      </p>
+    </Card>
+  </PageIntro>
+</BaseLayout>

@@ -1,0 +1,427 @@
+---
+import Icon from "@/components/Icon.astro";
+import ThemeControls from "@/components/ThemeControls.astro";
+import {
+  buildLocaleSwitchPath,
+  getCopy,
+  localizePath,
+  stripLocalePrefix,
+  type Locale,
+} from "@/i18n/site";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+  search?: string;
+  variant: "floating" | "fixed";
+}
+
+const { locale, pathname, search = "", variant } = Astro.props;
+const copy = getCopy(locale);
+const normalizedPath = stripLocalePrefix(pathname);
+const currentPathWithSearch = search ? `${pathname}${search}` : pathname;
+const languageOptions = [
+  { locale: "en" as const, href: buildLocaleSwitchPath(pathname, "en", search) },
+  {
+    locale: "zh-TW" as const,
+    href: buildLocaleSwitchPath(pathname, "zh-TW", search),
+  },
+];
+const categories = [
+  {
+    id: "developer",
+    label: locale === "en" ? "Developer" : "開發者",
+    description:
+      locale === "en"
+        ? "JSON, Base64, and browser-first text tooling."
+        : "JSON、Base64 與瀏覽器優先的文字工具。",
+    href: `${localizePath("/tools/", locale)}?category=developer`,
+  },
+];
+const mainNav = [
+  {
+    href: localizePath("/tools/", locale),
+    key: "tools",
+    label: copy.nav.tools,
+    active:
+      normalizedPath === "/tools/" ||
+      normalizedPath.startsWith("/tools/"),
+  },
+  {
+    href: localizePath("/docs/", locale),
+    key: "docs",
+    label: copy.nav.docs,
+    active: normalizedPath === "/docs/" || normalizedPath.startsWith("/docs/"),
+  },
+  {
+    href: localizePath("/request-a-tool/", locale),
+    key: "request",
+    label: copy.nav.requestTool,
+    active:
+      normalizedPath === "/request-a-tool/" ||
+      normalizedPath.startsWith("/request-a-tool/"),
+  },
+];
+const isHome = normalizedPath === "/";
+const toolsHref = localizePath("/tools/", locale);
+const docsHref = localizePath("/docs/", locale);
+const requestHref = localizePath("/request-a-tool/", locale);
+---
+
+<header class:list={["site-header", `site-header--${variant}`]}>
+  <div class="wide-shell">
+    <div class="site-header__inner">
+      <a class="brand-mark" href={locale === "en" ? "/" : "/zh-tw/"}>
+        <span class="brand-mark__core">{copy.meta.siteTitle.split(" / ")[0]}</span>
+        <span class="brand-mark__suffix">{copy.nav.brandSuffix}</span>
+      </a>
+
+      <nav class="site-nav site-nav--desktop" aria-label="Primary">
+        <a
+          class:list={["site-nav__link", isHome && "is-active"]}
+          href={locale === "en" ? "/" : "/zh-tw/"}
+          aria-current={isHome ? "page" : undefined}
+        >
+          {copy.nav.home}
+        </a>
+        <a
+          class:list={[
+            "site-nav__link",
+            mainNav[0].active && "is-active",
+          ]}
+          href={toolsHref}
+          aria-current={mainNav[0].active ? "page" : undefined}
+        >
+          {copy.nav.tools}
+        </a>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button
+            class="site-nav__link site-nav__trigger"
+            type="button"
+            aria-expanded="false"
+            aria-haspopup="true"
+            data-nav-trigger
+          >
+            <span>{copy.nav.categories}</span>
+            <Icon name="chevron-down" size={16} />
+          </button>
+          <div class="nav-dropdown__panel" data-nav-panel hidden>
+            <ul class="nav-dropdown__list">
+              {
+                categories.map((category) => (
+                  <li>
+                    <a class="nav-dropdown__item" href={category.href}>
+                      <span class="nav-dropdown__title">{category.label}</span>
+                      <span class="nav-dropdown__meta">{category.description}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+        <a
+          class:list={[
+            "site-nav__link",
+            mainNav[1].active && "is-active",
+          ]}
+          href={docsHref}
+          aria-current={mainNav[1].active ? "page" : undefined}
+        >
+          {copy.nav.docs}
+        </a>
+        <a
+          class:list={[
+            "site-nav__link",
+            mainNav[2].active && "is-active",
+          ]}
+          href={requestHref}
+          aria-current={mainNav[2].active ? "page" : undefined}
+        >
+          {copy.nav.requestTool}
+        </a>
+      </nav>
+
+      <div class="header-actions header-actions--desktop">
+        <a
+          class="search-entry"
+          href={toolsHref}
+          aria-label={copy.nav.searchAria}
+          title={copy.nav.searchAria}
+        >
+          <Icon name="search" size={18} />
+          <span class="search-entry__label">{copy.nav.search}</span>
+          <span class="search-entry__shortcut">Ctrl + K</span>
+        </a>
+        <div class="nav-dropdown nav-dropdown--locale" data-nav-dropdown>
+          <button
+            class="icon-pill icon-pill--locale"
+            type="button"
+            aria-label={copy.meta.localeSwitchLabel}
+            aria-expanded="false"
+            aria-haspopup="true"
+            data-nav-trigger
+            title={copy.meta.localeSwitchLabel}
+          >
+            <Icon name="globe" size={16} />
+            <span>{copy.nav.localeLabel}</span>
+            <Icon name="chevron-down" size={14} />
+          </button>
+          <div class="nav-dropdown__panel nav-dropdown__panel--compact" data-nav-panel hidden>
+            <ul class="nav-dropdown__list nav-dropdown__list--compact">
+              {
+                languageOptions.map((option) => (
+                  <li>
+                    <a
+                      class:list={[
+                        "nav-dropdown__item",
+                        "nav-dropdown__item--compact",
+                        option.locale === locale && "is-active",
+                      ]}
+                      href={option.href}
+                      hreflang={option.locale === "en" ? "en" : "zh-Hant"}
+                      aria-current={option.locale === locale ? "true" : undefined}
+                    >
+                      {option.locale === "en" ? "English" : "繁體中文"}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+        <ThemeControls locale={locale} />
+      </div>
+
+      <div class="header-actions header-actions--mobile">
+        <a
+          class="icon-button icon-button--secondary"
+          href={toolsHref}
+          aria-label={copy.nav.searchAria}
+          title={copy.nav.searchAria}
+        >
+          <Icon name="search" />
+        </a>
+        <ThemeControls locale={locale} />
+        <button
+          class="icon-button icon-button--secondary"
+          type="button"
+          aria-label={copy.nav.menuOpen}
+          title={copy.nav.menuOpen}
+          aria-controls="mobile-navigation"
+          aria-expanded="false"
+          data-mobile-menu-trigger
+        >
+          <Icon name="menu" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="mobile-nav-sheet"
+    id="mobile-navigation"
+    hidden
+    data-mobile-menu
+    aria-hidden="true"
+  >
+    <div class="mobile-nav-sheet__backdrop" data-mobile-menu-close></div>
+    <div class="mobile-nav-sheet__panel" role="dialog" aria-modal="true" aria-label={copy.nav.menuTitle}>
+      <div class="mobile-nav-sheet__header">
+        <p class="status-panel__label">{copy.nav.menuTitle}</p>
+        <button
+          class="icon-button icon-button--secondary"
+          type="button"
+          aria-label={copy.nav.menuClose}
+          title={copy.nav.menuClose}
+          data-mobile-menu-close
+        >
+          <Icon name="x" />
+        </button>
+      </div>
+      <div class="mobile-nav-sheet__body">
+        <a class="mobile-nav-sheet__search" href={toolsHref}>
+          <Icon name="search" />
+          <span>{copy.nav.search}</span>
+          <span class="mobile-nav-sheet__search-meta">{copy.nav.searchMeta}</span>
+        </a>
+        <nav class="mobile-nav-list" aria-label="Mobile">
+          <a
+            class:list={["mobile-nav-list__link", isHome && "is-active"]}
+            href={locale === "en" ? "/" : "/zh-tw/"}
+            aria-current={isHome ? "page" : undefined}
+          >
+            {copy.nav.home}
+          </a>
+          <a
+            class:list={["mobile-nav-list__link", mainNav[0].active && "is-active"]}
+            href={toolsHref}
+            aria-current={mainNav[0].active ? "page" : undefined}
+          >
+            {copy.nav.tools}
+          </a>
+          <details class="mobile-nav-list__details">
+            <summary>{copy.nav.categories}</summary>
+            <ul class="mobile-category-list">
+              {
+                categories.map((category) => (
+                  <li>
+                    <a href={category.href}>
+                      <span>{category.label}</span>
+                      <small>{category.description}</small>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
+          <a
+            class:list={["mobile-nav-list__link", mainNav[1].active && "is-active"]}
+            href={docsHref}
+            aria-current={mainNav[1].active ? "page" : undefined}
+          >
+            {copy.nav.docs}
+          </a>
+          <a
+            class:list={["mobile-nav-list__link", mainNav[2].active && "is-active"]}
+            href={requestHref}
+            aria-current={mainNav[2].active ? "page" : undefined}
+          >
+            {copy.nav.requestTool}
+          </a>
+        </nav>
+
+        <div class="mobile-nav-sheet__group">
+          <p class="status-panel__label">{copy.nav.language}</p>
+          <div class="mobile-locale-list">
+            {
+              languageOptions.map((option) => (
+                <a
+                  class:list={[
+                    "mobile-locale-list__link",
+                    option.locale === locale && "is-active",
+                  ]}
+                  href={option.href}
+                >
+                  {option.locale === "en" ? "English" : "繁體中文"}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="mobile-nav-sheet__group">
+          <p class="status-panel__label">{copy.nav.quickLinks}</p>
+          <div class="mobile-link-grid">
+            <a href={docsHref}>{copy.nav.docs}</a>
+            <a href={localizePath("/privacy/", locale)}>{copy.footer.privacy}</a>
+            <a href={localizePath("/terms/", locale)}>{copy.footer.terms}</a>
+            <a href={currentPathWithSearch}>{copy.nav.currentPage}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const root = document.currentScript?.closest("header");
+    if (!root || root.dataset.bound === "true") {
+      return;
+    }
+
+    root.dataset.bound = "true";
+
+    const dropdowns = Array.from(root.querySelectorAll("[data-nav-dropdown]"));
+    const mobileMenu = root.querySelector("[data-mobile-menu]");
+    const mobileTrigger = root.querySelector("[data-mobile-menu-trigger]");
+    const closeTargets = Array.from(root.querySelectorAll("[data-mobile-menu-close]"));
+
+    const closeAllDropdowns = () => {
+      dropdowns.forEach((dropdown) => {
+        const trigger = dropdown.querySelector("[data-nav-trigger]");
+        const panel = dropdown.querySelector("[data-nav-panel]");
+        if (!(trigger instanceof HTMLButtonElement) || !(panel instanceof HTMLElement)) {
+          return;
+        }
+
+        trigger.setAttribute("aria-expanded", "false");
+        panel.hidden = true;
+      });
+    };
+
+    const closeMobileMenu = () => {
+      if (!(mobileMenu instanceof HTMLElement) || !(mobileTrigger instanceof HTMLButtonElement)) {
+        return;
+      }
+
+      mobileMenu.hidden = true;
+      mobileMenu.setAttribute("aria-hidden", "true");
+      mobileTrigger.setAttribute("aria-expanded", "false");
+      mobileTrigger.focus();
+      document.body.classList.remove("has-mobile-menu");
+    };
+
+    dropdowns.forEach((dropdown) => {
+      const trigger = dropdown.querySelector("[data-nav-trigger]");
+      const panel = dropdown.querySelector("[data-nav-panel]");
+
+      if (!(trigger instanceof HTMLButtonElement) || !(panel instanceof HTMLElement)) {
+        return;
+      }
+
+      trigger.addEventListener("click", () => {
+        const expanded = trigger.getAttribute("aria-expanded") === "true";
+        closeAllDropdowns();
+        trigger.setAttribute("aria-expanded", String(!expanded));
+        panel.hidden = expanded;
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Node)) {
+        return;
+      }
+
+      if (!root.contains(event.target)) {
+        closeAllDropdowns();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+
+      closeAllDropdowns();
+
+      if (mobileMenu instanceof HTMLElement && !mobileMenu.hidden) {
+        closeMobileMenu();
+      }
+    });
+
+    if (mobileMenu instanceof HTMLElement && mobileTrigger instanceof HTMLButtonElement) {
+      mobileTrigger.addEventListener("click", () => {
+        const isHidden = mobileMenu.hidden;
+        mobileMenu.hidden = !isHidden;
+        mobileMenu.setAttribute("aria-hidden", String(!isHidden));
+        mobileTrigger.setAttribute("aria-expanded", String(isHidden));
+        document.body.classList.toggle("has-mobile-menu", isHidden);
+        if (isHidden) {
+          mobileMenu.querySelector("a, button, summary")?.focus();
+        }
+      });
+    }
+
+    closeTargets.forEach((target) => {
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      target.addEventListener("click", () => {
+        closeMobileMenu();
+      });
+    });
+  })();
+</script>

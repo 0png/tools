@@ -1,0 +1,24 @@
+---
+import Card from "@/components/Card.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "zh-TW";
+const copy = getCopy(locale);
+---
+
+<BaseLayout locale={locale} title="隱私 | 0png / tools" description={copy.pages.privacy.lead}>
+  <PageIntro
+    eyebrow={copy.pages.privacy.eyebrow}
+    title={copy.pages.privacy.title}
+    lead={copy.pages.privacy.lead}
+  >
+    <Card>
+      <p class="card__copy">
+        正式隱私契約會對齊真實的 Browser、Worker、Discord 與匿名統計行為。現在先
+        把全站主次導覽需要的路由接成真實頁面。
+      </p>
+    </Card>
+  </PageIntro>
+</BaseLayout>

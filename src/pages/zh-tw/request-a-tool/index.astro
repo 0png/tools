@@ -1,0 +1,28 @@
+---
+import Card from "@/components/Card.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "zh-TW";
+const copy = getCopy(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title="需求工具 | 0png / tools"
+  description={copy.pages.requestTool.lead}
+>
+  <PageIntro
+    eyebrow={copy.pages.requestTool.eyebrow}
+    title={copy.pages.requestTool.title}
+    lead={copy.pages.requestTool.lead}
+  >
+    <Card elevated={true}>
+      <p class="card__copy">
+        這個佔位頁先把最終路由固定下來，供 Navbar 與 Footer 使用。真正表單會在
+        Phase 5 加上驗證、honeypot、rate limit 與 Worker proxy。
+      </p>
+    </Card>
+  </PageIntro>
+</BaseLayout>

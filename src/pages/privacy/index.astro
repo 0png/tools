@@ -1,0 +1,25 @@
+---
+import Card from "@/components/Card.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "en";
+const copy = getCopy(locale);
+---
+
+<BaseLayout locale={locale} title="Privacy | 0png / tools" description={copy.pages.privacy.lead}>
+  <PageIntro
+    eyebrow={copy.pages.privacy.eyebrow}
+    title={copy.pages.privacy.title}
+    lead={copy.pages.privacy.lead}
+  >
+    <Card>
+      <p class="card__copy">
+        The privacy contract will match real browser, Worker, Discord, and analytics
+        behavior. This early page exists so the global footer and navbar never point to
+        a dead route.
+      </p>
+    </Card>
+  </PageIntro>
+</BaseLayout>

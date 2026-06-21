@@ -1,0 +1,117 @@
+---
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import {
+  formatLocaleDate,
+  getCopy,
+  localizePath,
+  type Locale,
+} from "@/i18n/site";
+
+interface Props {
+  locale: Locale;
+  variant: "signature" | "compact";
+}
+
+const { locale, variant } = Astro.props;
+const copy = getCopy(locale);
+const year = formatLocaleDate(locale, "2026-01-01T00:00:00.000Z", {
+  year: "numeric",
+});
+const internalLinks = [
+  { href: localizePath("/tools/", locale), label: copy.footer.tools },
+  {
+    href: localizePath("/request-a-tool/", locale),
+    label: copy.footer.requestTool,
+  },
+  { href: localizePath("/docs/", locale), label: copy.footer.docs },
+  { href: localizePath("/privacy/", locale), label: copy.footer.privacy },
+  { href: localizePath("/terms/", locale), label: copy.footer.terms },
+];
+const externalLinks = [
+  { href: "https://0png.dev", label: "0png.dev" },
+  { href: "https://github.com/0png", label: "GitHub" },
+  { href: "https://discord.gg/0png", label: "Discord" },
+];
+---
+
+<footer class:list={["site-footer", `site-footer--${variant}`]} aria-labelledby="footer-heading">
+  <div class="site-footer__transition" aria-hidden="true"></div>
+  <div class="site-footer__canvas">
+    <div class="site-footer__grid" aria-hidden="true"></div>
+    <div class="site-footer__beam" aria-hidden="true"></div>
+    <div class="site-footer__orb" aria-hidden="true"></div>
+    <div class="site-footer__vignette" aria-hidden="true"></div>
+
+    <div class="content-shell site-footer__rail">
+      <div class="site-footer__brand">
+        <p class="brand-mark">
+          <span class="brand-mark__core">0png</span>
+          <span class="brand-mark__suffix">{copy.nav.brandSuffix}</span>
+        </p>
+        <p class="site-footer__promise">{copy.footer.promise}</p>
+      </div>
+
+      <div class="site-footer__link-group">
+        <p class="status-panel__label">{copy.footer.toolsGroup}</p>
+        <a href={internalLinks[0].href}>{internalLinks[0].label}</a>
+        <a href={`${localizePath("/tools/", locale)}?category=developer`}>
+          {copy.footer.categoriesDeveloper}
+        </a>
+        <a href={internalLinks[1].href}>{internalLinks[1].label}</a>
+      </div>
+
+      <div class="site-footer__link-group">
+        <p class="status-panel__label">{copy.footer.docsGroup}</p>
+        <a href={internalLinks[2].href}>{internalLinks[2].label}</a>
+        <a href={localizePath("/docs/local-processing/", locale)}>
+          {copy.footer.localProcessing}
+        </a>
+        <a href={internalLinks[3].href}>{internalLinks[3].label}</a>
+        <a href={internalLinks[4].href}>{internalLinks[4].label}</a>
+      </div>
+
+      <div class="site-footer__link-group">
+        <p class="status-panel__label">{copy.footer.externalGroup}</p>
+        {
+          externalLinks.map((link) => (
+            <a href={link.href} target="_blank" rel="noreferrer">
+              <span>{link.label}</span>
+              <Icon name="external-link" size={14} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="content-shell site-footer__signature">
+      <p class="site-footer__display" aria-hidden="true">
+        TOOLS THAT
+        <br />
+        ACTUALLY WORK.
+      </p>
+      <h2 id="footer-heading" class="site-footer__heading">
+        {copy.footer.heading}
+      </h2>
+      <div class="site-footer__actions">
+        <Button
+          href="https://github.com/0png"
+          target="_blank"
+          variant="secondary"
+          size="large"
+          endIcon="external-link"
+          class="site-footer__primary-cta"
+        >
+          {copy.footer.primaryCta}
+        </Button>
+        <Button href={localizePath("/request-a-tool/", locale)} variant="ghost" size="large">
+          {copy.footer.secondaryCta}
+        </Button>
+      </div>
+      <p class="site-footer__trust">{copy.footer.trustLine}</p>
+      <p class="site-footer__copyright">
+        © {year} 0PNG. {copy.footer.copyright}
+      </p>
+    </div>
+  </div>
+</footer>

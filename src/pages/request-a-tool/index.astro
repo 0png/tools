@@ -1,0 +1,29 @@
+---
+import Card from "@/components/Card.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "en";
+const copy = getCopy(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title="Request a Tool | 0png / tools"
+  description={copy.pages.requestTool.lead}
+>
+  <PageIntro
+    eyebrow={copy.pages.requestTool.eyebrow}
+    title={copy.pages.requestTool.title}
+    lead={copy.pages.requestTool.lead}
+  >
+    <Card elevated={true}>
+      <p class="card__copy">
+        This placeholder keeps the final route stable for the Navbar and Footer. The
+        real form will add validation, honeypot, rate limiting, and Worker proxying in
+        Phase 5.
+      </p>
+    </Card>
+  </PageIntro>
+</BaseLayout>

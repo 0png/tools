@@ -1,0 +1,88 @@
+---
+import "@/styles/global.css";
+
+import SeoHead from "@/components/SeoHead.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteNavbar from "@/components/SiteNavbar.astro";
+import {
+  buildPageMetadata,
+  getCopy,
+  stripLocalePrefix,
+  type Locale,
+} from "@/i18n/site";
+
+interface Props {
+  availableLocales?: readonly Locale[];
+  description?: string;
+  footerVariant?: "compact" | "signature";
+  locale: Locale;
+  navbarVariant?: "fixed" | "floating";
+  title: string;
+}
+
+const { availableLocales, locale, title } = Astro.props;
+const copy = getCopy(locale);
+const pathname = Astro.url.pathname;
+const search = Astro.url.search;
+const description = Astro.props.description ?? copy.meta.siteDescription;
+const strippedPath = stripLocalePrefix(pathname);
+const isHome = strippedPath === "/";
+const metadata = buildPageMetadata({
+  availableLocales,
+  description,
+  locale,
+  pathname,
+  search,
+  title,
+});
+const navbarVariant = Astro.props.navbarVariant ?? (isHome ? "floating" : "fixed");
+const footerVariant = Astro.props.footerVariant ?? (isHome ? "signature" : "compact");
+---
+
+<!doctype html>
+<html lang={metadata.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead metadata={metadata} />
+    <script is:inline define:vars={{ themeStorageKey: "tools-theme" }}>
+      (() => {
+        const root = document.documentElement;
+        const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        let preference = "system";
+
+        try {
+          const saved = window.localStorage.getItem(themeStorageKey);
+          if (saved === "light" || saved === "dark" || saved === "system") {
+            preference = saved;
+          }
+        } catch {}
+
+        const resolved =
+          preference === "system"
+            ? mediaQuery.matches
+              ? "dark"
+              : "light"
+            : preference;
+        root.dataset.themePreference = preference;
+        root.dataset.theme = resolved;
+        root.style.colorScheme = resolved;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{copy.meta.skipToContent}</a>
+    <div class="site-shell">
+      <SiteNavbar
+        locale={locale}
+        pathname={pathname}
+        search={search}
+        variant={navbarVariant}
+      />
+      <main id="main-content" class="page-main">
+        <slot />
+      </main>
+      <SiteFooter locale={locale} variant={footerVariant} />
+    </div>
+  </body>
+</html>

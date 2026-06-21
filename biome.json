@@ -1,0 +1,26 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.0/schema.json",
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space"
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "files": {
+    "includes": [
+      "astro.config.mjs",
+      "biome.json",
+      "playwright.config.ts",
+      "vitest.config.ts",
+      "vitest.integration.config.ts",
+      "wrangler.jsonc",
+      "src/**/*.ts",
+      "src/**/*.css"
+    ],
+    "ignoreUnknown": true
+  }
+}

@@ -1,0 +1,27 @@
+---
+interface Props {
+  description?: string;
+  hidden?: boolean;
+  title: string;
+}
+
+const { description, hidden = false, title } = Astro.props;
+---
+
+<section
+  class="dialog"
+  role="dialog"
+  aria-modal="false"
+  aria-hidden={hidden ? "true" : "false"}
+  hidden={hidden}
+>
+  <div class="dialog__surface">
+    <header class="dialog__header">
+      <h2>{title}</h2>
+    </header>
+    {description && <p class="dialog__description">{description}</p>}
+    <div class="dialog__body">
+      <slot />
+    </div>
+  </div>
+</section>

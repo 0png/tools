@@ -1,0 +1,19 @@
+---
+interface Props {
+  class?: string;
+  height?: string;
+  width?: string;
+}
+
+const {
+  class: className,
+  height = "1rem",
+  width = "100%",
+} = Astro.props;
+---
+
+<div
+  class:list={["skeleton", className]}
+  aria-hidden="true"
+  style={`--skeleton-height:${height};--skeleton-width:${width};`}
+></div>

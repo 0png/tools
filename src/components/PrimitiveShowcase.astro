@@ -1,0 +1,104 @@
+---
+import Badge from "@/components/Badge.astro";
+import Button from "@/components/Button.astro";
+import Card from "@/components/Card.astro";
+import Dialog from "@/components/Dialog.astro";
+import Field from "@/components/Field.astro";
+import IconButton from "@/components/IconButton.astro";
+import Select from "@/components/Select.astro";
+import Skeleton from "@/components/Skeleton.astro";
+import Textarea from "@/components/Textarea.astro";
+import Toast from "@/components/Toast.astro";
+import {
+  formatLocaleDate,
+  formatLocaleNumber,
+  getCopy,
+  type Locale,
+} from "@/i18n/site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale).primitiveShowcase;
+const prettyDate = formatLocaleDate(locale, "2026-06-21T00:00:00.000Z", {
+  dateStyle: "long",
+});
+const prettyNumber = formatLocaleNumber(locale, 1216);
+---
+
+<div class="demo-grid">
+  <Card elevated={true}>
+    <Fragment slot="header">
+      <div class="card__eyebrow-row">
+        <Badge tone="accent">{copy.badgeLocal}</Badge>
+        <Badge tone="success">{copy.badgeNoUpload}</Badge>
+        <Badge tone="warning">{copy.badgeBeta}</Badge>
+      </div>
+      <h3 class="card__title">{copy.cardTitle}</h3>
+    </Fragment>
+    <p class="card__copy">{copy.cardBody}</p>
+    <p class="card__meta">{prettyDate} · {prettyNumber}px</p>
+    <Fragment slot="footer">
+      <div class="button-row">
+        <Button size="large">{copy.primaryButton}</Button>
+        <Button variant="secondary">{copy.secondaryButton}</Button>
+        <Button variant="ghost" endIcon="arrow-up-right">{copy.ghostButton}</Button>
+        <IconButton
+          icon="info"
+          label={copy.iconButtonLabel}
+          tooltip={copy.tooltip}
+          variant="secondary"
+        />
+      </div>
+    </Fragment>
+  </Card>
+
+  <Card>
+    <Fragment slot="header">
+      <h3 class="card__title">{copy.dialogTitle}</h3>
+    </Fragment>
+    <div class="stack-sm">
+      <Field
+        id="tool-name"
+        name="toolName"
+        label={copy.fieldLabel}
+        helper={copy.fieldHelper}
+        optionalLabel={copy.optional}
+        placeholder="JSON Formatter"
+      />
+      <Textarea
+        id="tool-reason"
+        name="reason"
+        label={copy.textareaLabel}
+        helper={copy.textareaHelper}
+        required={true}
+        placeholder="Need a browser-only workflow with clear privacy guarantees."
+        error={copy.errorText}
+      />
+      <Select
+        id="processing-mode"
+        name="processingMode"
+        label={copy.selectLabel}
+        helper={copy.selectHelper}
+        optionalLabel={copy.optional}
+        placeholder={copy.selectPlaceholder}
+        options={[
+          { label: copy.selectOptionLocal, value: "local" },
+          { label: copy.selectOptionP2P, value: "p2p" },
+          { label: copy.selectOptionServerAssisted, value: "server-assisted" },
+        ]}
+      />
+    </div>
+  </Card>
+
+  <Dialog title={copy.dialogTitle} description={copy.dialogBody}>
+    <div class="stack-sm">
+      <Skeleton height="3.5rem" />
+      <Skeleton height="1rem" width="72%" />
+      <Toast title={copy.toastTitle}>{copy.toastBody}</Toast>
+      <Button variant="secondary" loading={true}>{copy.loadingButton}</Button>
+    </div>
+  </Dialog>
+</div>

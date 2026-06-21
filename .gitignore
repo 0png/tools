@@ -1,0 +1,17 @@
+AGENTS.md
+TODO.md
+tools_0png_dev_goal_architecture.md
+reference/
+node_modules/
+dist/
+.astro/
+playwright-report/
+test-results/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.agents/
+skills-lock.json

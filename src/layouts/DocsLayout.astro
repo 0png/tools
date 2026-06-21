@@ -1,0 +1,128 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { type Locale } from "@/i18n/site";
+
+type DocsSection = {
+  id: string;
+  title: string;
+};
+
+type DocsNavLink = {
+  href: string;
+  label: string;
+};
+
+type Crumb = {
+  href?: string;
+  label: string;
+};
+
+interface Props {
+  breadcrumbs: Crumb[];
+  description: string;
+  locale: Locale;
+  nextLink?: DocsNavLink;
+  prevLink?: DocsNavLink;
+  sectionLabel: string;
+  sections: DocsSection[];
+  summary: string;
+  title: string;
+}
+
+const {
+  breadcrumbs,
+  description,
+  locale,
+  nextLink,
+  prevLink,
+  sectionLabel,
+  sections,
+  summary,
+  title,
+} = Astro.props;
+const prevLabel = locale === "en" ? "Previous" : "上一頁";
+const nextLabel = locale === "en" ? "Next" : "下一頁";
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${title} | 0png / tools`}
+  description={description}
+  footerVariant="compact"
+  navbarVariant="fixed"
+>
+  <section class="docs-shell">
+    <div class="content-shell docs-shell__hero">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="docs-shell__header">
+        <div class="docs-shell__summary">
+          <h1 class="page-title">{title}</h1>
+          <p class="section-lead">{summary}</p>
+        </div>
+        <nav class="docs-outline" aria-labelledby="docs-outline-title">
+          <p class="status-panel__label" id="docs-outline-title">{sectionLabel}</p>
+          <ol>
+            {
+              sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`}>{section.title}</a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <div class="docs-section-selector">
+      <div class="content-shell docs-section-selector__inner">
+        <p class="status-panel__label">{sectionLabel}</p>
+        <nav class="docs-section-selector__nav" aria-label={sectionLabel}>
+          {
+            sections.map((section) => (
+              <a href={`#${section.id}`}>{section.title}</a>
+            ))
+          }
+        </nav>
+        <details class="docs-section-selector__details">
+          <summary>{sectionLabel}</summary>
+          <ul>
+            {
+              sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`}>{section.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <article class="docs-article">
+      <div class="docs-article__body">
+        <slot />
+      </div>
+    </article>
+
+    <div class="content-shell docs-page-nav">
+      {prevLink ? (
+        <a class="docs-page-nav__link" href={prevLink.href}>
+          <span class="status-panel__label">{prevLabel}</span>
+          <strong>{prevLink.label}</strong>
+        </a>
+      ) : (
+        <div></div>
+      )}
+      {nextLink ? (
+        <a class="docs-page-nav__link docs-page-nav__link--next" href={nextLink.href}>
+          <span class="status-panel__label">{nextLabel}</span>
+          <strong>{nextLink.label}</strong>
+        </a>
+      ) : (
+        <div></div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

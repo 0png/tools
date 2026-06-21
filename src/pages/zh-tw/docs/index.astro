@@ -1,0 +1,80 @@
+---
+import Card from "@/components/Card.astro";
+import DocsLayout from "@/layouts/DocsLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "zh-TW";
+const copy = getCopy(locale);
+const sections = [
+  { id: "scope", title: "這個 shell 解決什麼" },
+  { id: "navigation", title: "導覽模式" },
+  { id: "routes", title: "目前文件路由" },
+];
+---
+
+<DocsLayout
+  locale={locale}
+  title={copy.pages.docs.title}
+  description={copy.pages.docs.lead}
+  summary={copy.pages.docs.lead}
+  sectionLabel={copy.pages.docs.sectionLabel}
+  sections={sections}
+  breadcrumbs={[
+    { href: "/zh-tw/", label: "首頁" },
+    { href: "/zh-tw/docs/", label: copy.pages.docs.titleShort },
+    { label: copy.pages.docs.title },
+  ]}
+  nextLink={{
+    href: "/zh-tw/docs/local-processing/",
+    label: copy.pages.docs.pageNavNext,
+  }}
+>
+  <section id="scope" class="docs-block">
+    <h2>這個 shell 解決什麼</h2>
+    <p>
+      現在的 docs shell 會遵守專案契約，而不是套一個泛用文件模板。它使用全站
+      Navbar、breadcrumb、以文章為優先的頁首，以及 compact section selector，
+      同時避免產生固定在左右側的 persistent sidebar。
+    </p>
+    <p>
+      主要閱讀欄會維持在目標 measure 附近，但遇到路由表、圖解或 navigation cards
+      時，仍然可以安全地擴到更寬的內容區。
+    </p>
+  </section>
+
+  <section id="navigation" class="docs-block">
+    <h2>導覽模式</h2>
+    <div class="docs-wide-block">
+      <Card elevated={true}>
+        <h3>目前文件導覽由四層構成</h3>
+        <ul class="docs-list">
+          <li>全站 Navbar 讓任何頁面都能進入 docs 區。</li>
+          <li>Breadcrumb 告訴使用者目前文章所在位置。</li>
+          <li>文章頁首的 outline 先列出本頁段落。</li>
+          <li>Sticky section selector 讓段落錨點導覽存在，但不需要 sidebar。</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+
+  <section id="routes" class="docs-block">
+    <h2>目前文件路由</h2>
+    <div class="docs-wide-block docs-route-grid">
+      <Card>
+        <h3>目前已可使用</h3>
+        <ul class="docs-list">
+          <li><code>/docs/</code></li>
+          <li><code>/docs/local-processing/</code></li>
+        </ul>
+      </Card>
+      <Card>
+        <h3>下一步預備接入</h3>
+        <ul class="docs-list">
+          <li>API 參考頁 shell</li>
+          <li>P2P transfer 原理解說</li>
+          <li>Request a Tool 流程文件</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+</DocsLayout>

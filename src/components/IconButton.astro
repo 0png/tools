@@ -1,0 +1,31 @@
+---
+import Icon from "@/components/Icon.astro";
+
+interface Props {
+  class?: string;
+  disabled?: boolean;
+  icon: Parameters<typeof Icon>[0]["name"];
+  label: string;
+  tooltip?: string;
+  variant?: "ghost" | "secondary";
+}
+
+const {
+  class: className,
+  disabled = false,
+  icon,
+  label,
+  tooltip,
+  variant = "ghost",
+} = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={["icon-button", `icon-button--${variant}`, className]}
+  aria-label={label}
+  title={tooltip ?? label}
+  disabled={disabled}
+>
+  <Icon name={icon} />
+</button>

@@ -1,0 +1,84 @@
+---
+import Card from "@/components/Card.astro";
+import DocsLayout from "@/layouts/DocsLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "en";
+const copy = getCopy(locale);
+const sections = [
+  { id: "browser", title: "Browser responsibilities" },
+  { id: "worker", title: "Worker responsibilities" },
+  { id: "limits", title: "Honest limits" },
+];
+---
+
+<DocsLayout
+  locale={locale}
+  title={copy.pages.localProcessing.title}
+  description={copy.pages.localProcessing.lead}
+  summary={copy.pages.localProcessing.lead}
+  sectionLabel={copy.pages.localProcessing.sectionLabel}
+  sections={sections}
+  breadcrumbs={[
+    { href: "/", label: "Home" },
+    { href: "/docs/", label: copy.pages.docs.titleShort },
+    { label: copy.pages.localProcessing.titleShort },
+  ]}
+  prevLink={{ href: "/docs/", label: copy.pages.localProcessing.pageNavPrev }}
+>
+  <section id="browser" class="docs-block">
+    <h2>Browser responsibilities</h2>
+    <p>
+      Core tools are expected to do heavy work in the browser whenever possible. That
+      includes parsing text, validating formats, converting content, previewing results,
+      and preparing downloads without sending user file contents to the site.
+    </p>
+    <div class="docs-wide-block">
+      <Card>
+        <h3>Safe to call local</h3>
+        <ul class="docs-list">
+          <li>JSON formatting and validation</li>
+          <li>Base64 encode and decode</li>
+          <li>Color conversion and preview state</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+
+  <section id="worker" class="docs-block">
+    <h2>Worker responsibilities</h2>
+    <p>
+      The Worker coordinates tool discovery, search, aggregate stats, rate limiting, and
+      request proxy flows. It should not silently become a backup processor for large
+      file transforms or any path that would contradict the product promise.
+    </p>
+    <div class="docs-wide-block docs-route-grid">
+      <Card elevated={true}>
+        <h3>Allowed coordination</h3>
+        <ul class="docs-list">
+          <li>Tool directory metadata</li>
+          <li>Command search results</li>
+          <li>Anonymous completion counting</li>
+          <li>Request-a-tool validation and Discord proxying</li>
+        </ul>
+      </Card>
+      <Card>
+        <h3>Explicitly excluded</h3>
+        <ul class="docs-list">
+          <li>Static JSON search fallback in the client</li>
+          <li>Silent file uploads for convenience</li>
+          <li>Server-side storage for tool input or output</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+
+  <section id="limits" class="docs-block">
+    <h2>Honest limits</h2>
+    <p>
+      Some features still rely on coordination outside the browser, but the UI must say
+      exactly what is being sent and why. If a feature cannot stay local, the tool should
+      use a different privacy badge instead of implying total local processing.
+    </p>
+  </section>
+</DocsLayout>

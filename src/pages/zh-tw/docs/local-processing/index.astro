@@ -1,0 +1,81 @@
+---
+import Card from "@/components/Card.astro";
+import DocsLayout from "@/layouts/DocsLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "zh-TW";
+const copy = getCopy(locale);
+const sections = [
+  { id: "browser", title: "Browser 負責什麼" },
+  { id: "worker", title: "Worker 負責什麼" },
+  { id: "limits", title: "誠實揭露限制" },
+];
+---
+
+<DocsLayout
+  locale={locale}
+  title={copy.pages.localProcessing.title}
+  description={copy.pages.localProcessing.lead}
+  summary={copy.pages.localProcessing.lead}
+  sectionLabel={copy.pages.localProcessing.sectionLabel}
+  sections={sections}
+  breadcrumbs={[
+    { href: "/zh-tw/", label: "首頁" },
+    { href: "/zh-tw/docs/", label: copy.pages.docs.titleShort },
+    { label: copy.pages.localProcessing.titleShort },
+  ]}
+  prevLink={{ href: "/zh-tw/docs/", label: copy.pages.localProcessing.pageNavPrev }}
+>
+  <section id="browser" class="docs-block">
+    <h2>Browser 負責什麼</h2>
+    <p>
+      核心工具只要能在瀏覽器裡完成，就應把重處理留在瀏覽器端。這包含文字解析、格式驗證、
+      內容轉換、結果預覽與下載準備，而不是把使用者檔案內容送回本站。
+    </p>
+    <div class="docs-wide-block">
+      <Card>
+        <h3>可以誠實標示為 local 的情境</h3>
+        <ul class="docs-list">
+          <li>JSON 格式化與驗證</li>
+          <li>Base64 編碼與解碼</li>
+          <li>Color converter 與預覽狀態</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+
+  <section id="worker" class="docs-block">
+    <h2>Worker 負責什麼</h2>
+    <p>
+      Worker 的角色是協調工具探索、搜尋、聚合統計、rate limiting 與需求代理流程，而不是默默
+      變成大檔案轉換的備援處理器，也不能走任何會違反產品承諾的捷徑。
+    </p>
+    <div class="docs-wide-block docs-route-grid">
+      <Card elevated={true}>
+        <h3>允許的協調工作</h3>
+        <ul class="docs-list">
+          <li>工具目錄 metadata</li>
+          <li>Command search 結果</li>
+          <li>匿名完成事件計數</li>
+          <li>Request a Tool 驗證與 Discord proxy</li>
+        </ul>
+      </Card>
+      <Card>
+        <h3>明確排除</h3>
+        <ul class="docs-list">
+          <li>前端靜態 JSON 搜尋 fallback</li>
+          <li>為了方便而偷偷上傳檔案</li>
+          <li>在伺服器保存工具輸入或輸出內容</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+
+  <section id="limits" class="docs-block">
+    <h2>誠實揭露限制</h2>
+    <p>
+      某些功能仍然需要瀏覽器外的協調，但 UI 必須清楚說明送出了什麼資料、為什麼要送。只要某個功
+      能無法維持 local，就應改用其他 privacy badge，而不是暗示它完全本地處理。
+    </p>
+  </section>
+</DocsLayout>

@@ -1,0 +1,51 @@
+---
+interface Props {
+  error?: string;
+  helper?: string;
+  id: string;
+  label: string;
+  name: string;
+  optionalLabel?: string;
+  placeholder?: string;
+  required?: boolean;
+  type?: "email" | "password" | "search" | "text" | "url";
+  value?: string;
+}
+
+const {
+  error,
+  helper,
+  id,
+  label,
+  name,
+  optionalLabel,
+  placeholder,
+  required = false,
+  type = "text",
+  value,
+} = Astro.props;
+
+const helperId = helper ? `${id}-helper` : undefined;
+const errorId = error ? `${id}-error` : undefined;
+const describedBy = [helperId, errorId].filter(Boolean).join(" ") || undefined;
+---
+
+<div class="form-field">
+  <label class="form-field__label" for={id}>
+    <span>{label}</span>
+    <span class="form-field__meta">{required ? null : optionalLabel}</span>
+  </label>
+  <input
+    class="form-control"
+    id={id}
+    name={name}
+    type={type}
+    value={value}
+    placeholder={placeholder}
+    required={required}
+    aria-invalid={error ? "true" : "false"}
+    aria-describedby={describedBy}
+  />
+  {helper && <p class="form-field__helper" id={helperId}>{helper}</p>}
+  {error && <p class="form-field__error" id={errorId}>{error}</p>}
+</div>

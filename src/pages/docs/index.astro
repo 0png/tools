@@ -1,0 +1,77 @@
+---
+import Card from "@/components/Card.astro";
+import DocsLayout from "@/layouts/DocsLayout.astro";
+import { getCopy } from "@/i18n/site";
+
+const locale = "en";
+const copy = getCopy(locale);
+const sections = [
+  { id: "scope", title: "What this shell solves" },
+  { id: "navigation", title: "Navigation model" },
+  { id: "routes", title: "Current document routes" },
+];
+---
+
+<DocsLayout
+  locale={locale}
+  title={copy.pages.docs.title}
+  description={copy.pages.docs.lead}
+  summary={copy.pages.docs.lead}
+  sectionLabel={copy.pages.docs.sectionLabel}
+  sections={sections}
+  breadcrumbs={[
+    { href: "/", label: "Home" },
+    { href: "/docs/", label: copy.pages.docs.titleShort },
+    { label: copy.pages.docs.title },
+  ]}
+  nextLink={{ href: "/docs/local-processing/", label: copy.pages.docs.pageNavNext }}
+>
+  <section id="scope" class="docs-block">
+    <h2>What this shell solves</h2>
+    <p>
+      The docs shell now follows the project contract instead of a generic documentation
+      template. It uses the global Navbar, a breadcrumb, an article-first header, and a
+      compact section selector without introducing any persistent left or right sidebar.
+    </p>
+    <p>
+      The primary reading column stays around the target measure while still allowing
+      diagrams, route tables, and navigation cards to widen when needed.
+    </p>
+  </section>
+
+  <section id="navigation" class="docs-block">
+    <h2>Navigation model</h2>
+    <div class="docs-wide-block">
+      <Card elevated={true}>
+        <h3>Docs navigation now comes from four layers</h3>
+        <ul class="docs-list">
+          <li>The global Navbar gets you into the docs section from anywhere on the site.</li>
+          <li>The breadcrumb shows where the current article lives.</li>
+          <li>The page-top outline lists headings before reading starts.</li>
+          <li>The sticky section selector keeps anchor navigation available without a sidebar.</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+
+  <section id="routes" class="docs-block">
+    <h2>Current document routes</h2>
+    <div class="docs-wide-block docs-route-grid">
+      <Card>
+        <h3>Available now</h3>
+        <ul class="docs-list">
+          <li><code>/docs/</code></li>
+          <li><code>/docs/local-processing/</code></li>
+        </ul>
+      </Card>
+      <Card>
+        <h3>Planned next</h3>
+        <ul class="docs-list">
+          <li>API reference shell</li>
+          <li>P2P transfer explainer</li>
+          <li>Request a Tool workflow docs</li>
+        </ul>
+      </Card>
+    </div>
+  </section>
+</DocsLayout>
