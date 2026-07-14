@@ -40,11 +40,14 @@ const ui = locale === "zh-TW"
   data-config={JSON.stringify(formatterConfig)}
 >
   <div class="json-formatter__topbar">
-    <div class="json-formatter__identity">
-      <span class="json-formatter__local-dot" aria-hidden="true"></span>
+    <div class="json-formatter__identity workbench-identity">
+      <span
+        class="json-formatter__local-dot workbench-identity__signal"
+        aria-hidden="true"
+      ></span>
       <div>
-        <p class="json-formatter__workspace-title">{ui.workspace}</p>
-        <p class="json-formatter__local-label">{ui.local}</p>
+        <p class="json-formatter__workspace-title workbench-identity__title">{ui.workspace}</p>
+        <p class="json-formatter__local-label workbench-identity__meta">{ui.local}</p>
       </div>
     </div>
     <button class="button button--ghost button--small" type="button" data-json-clear>

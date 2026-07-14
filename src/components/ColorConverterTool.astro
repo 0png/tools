@@ -1,0 +1,515 @@
+---
+import type { Locale } from "@/i18n/site";
+import { getColorConverterContent } from "@/lib/color-converter-content";
+
+interface Props {
+  id?: string;
+  locale: Locale;
+}
+
+const { id: providedId, locale } = Astro.props;
+const id = providedId ?? `color-converter-${locale}`;
+const copy = getColorConverterContent(locale);
+const initialHex = "#FF5C35";
+---
+
+<div
+  class="color-converter"
+  data-color-workspace
+  data-config={JSON.stringify({ copy })}
+>
+  <div class="color-converter__topbar">
+    <div class="workbench-identity">
+      <span class="workbench-identity__signal" aria-hidden="true"></span>
+      <div>
+        <p class="workbench-identity__title">{copy.labels.workspace}</p>
+        <p class="workbench-identity__meta">{copy.labels.local}</p>
+      </div>
+    </div>
+    <button class="button button--ghost button--small" type="button" data-color-reset>
+      {copy.actions.reset}
+    </button>
+  </div>
+
+  <div class="color-converter__body">
+    <section class="color-converter__preview-column" aria-labelledby={`${id}-preview-title`}>
+      <div class="color-converter__section-heading">
+        <p class="status-panel__label">{copy.labels.preview}</p>
+        <h2 id={`${id}-preview-title`}>{copy.labels.preview}</h2>
+      </div>
+
+      <div class="color-preview" aria-hidden="true">
+        <div class="color-preview__swatch" data-color-swatch data-preview-ink="dark">
+          <div class="color-preview__coordinates">
+            <span>R</span><span>G</span><span>B</span><span>A</span>
+          </div>
+          <p class="color-preview__value" data-color-preview-value>{initialHex}</p>
+          <p class="color-preview__ink" data-color-preview-ink>{copy.labels.previewInk}: dark</p>
+        </div>
+      </div>
+
+      <output class="color-converter__canonical" data-color-canonical>
+        {initialHex} · rgb(255 92 53)
+      </output>
+
+      <div class="color-converter__picker-row">
+        <label class="color-converter__picker-control" for={`${id}-picker`}>
+          <span>{copy.labels.nativePicker}</span>
+          <input
+            id={`${id}-picker`}
+            type="color"
+            value={initialHex}
+            data-color-picker
+          />
+        </label>
+        <p class="form-field__helper">{copy.labels.keyboardAlternative}</p>
+      </div>
+
+      <fieldset class="color-alpha-control">
+        <legend>{copy.formats.alpha}</legend>
+        <div class="color-alpha-control__inputs">
+          <input
+            id={`${id}-alpha-range`}
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value="100"
+            aria-label={`${copy.formats.alpha} 0–100%`}
+            aria-describedby={`${id}-alpha-error`}
+            data-color-alpha-range
+          />
+          <label for={`${id}-alpha-number`}>
+            <span class="sr-only">{copy.formats.alpha}</span>
+            <input
+              id={`${id}-alpha-number`}
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              value="100"
+              inputmode="decimal"
+              aria-describedby={`${id}-alpha-error`}
+              data-color-alpha-number
+            />
+            <span aria-hidden="true">%</span>
+          </label>
+        </div>
+        <p id={`${id}-alpha-error`} class="form-field__error" data-color-error="alpha" hidden></p>
+      </fieldset>
+
+      <div class="color-converter__status">
+        <span class="color-converter__status-dot" aria-hidden="true"></span>
+        <p data-color-status>{copy.messages.idle}</p>
+      </div>
+    </section>
+
+    <fieldset class="color-converter__formats">
+      <legend>{copy.labels.editableFormats}</legend>
+
+      <section class="color-format-row" data-color-format="hex">
+        <div class="color-format-row__header">
+          <div>
+            <p class="status-panel__label">01 · {copy.formats.hex}</p>
+            <h3>{copy.formats.hex}</h3>
+          </div>
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            data-color-copy="hex"
+            aria-label={`${copy.actions.copy} ${copy.formats.hex}`}
+          >
+            {copy.actions.copy}
+          </button>
+        </div>
+        <label class="color-format-row__single-field" for={`${id}-hex`}>
+          <span>{copy.formats.hex}</span>
+          <input
+            id={`${id}-hex`}
+            type="text"
+            value={initialHex}
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            aria-describedby={`${id}-hex-error`}
+            data-color-hex
+          />
+        </label>
+        <p id={`${id}-hex-error`} class="form-field__error" data-color-error="hex" hidden></p>
+      </section>
+
+      <section class="color-format-row" data-color-format="rgb">
+        <div class="color-format-row__header">
+          <div>
+            <p class="status-panel__label">02 · {copy.formats.rgb}</p>
+            <h3><code data-color-code="rgb">rgb(255 92 53)</code></h3>
+          </div>
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            data-color-copy="rgb"
+            aria-label={`${copy.actions.copy} ${copy.formats.rgb}`}
+          >
+            {copy.actions.copy}
+          </button>
+        </div>
+        <div class="color-channel-grid">
+          <label for={`${id}-red`}>
+            <span>R · {copy.formats.red}</span>
+            <input id={`${id}-red`} type="number" min="0" max="255" step="1" value="255" aria-describedby={`${id}-rgb-error`} data-color-red />
+          </label>
+          <label for={`${id}-green`}>
+            <span>G · {copy.formats.green}</span>
+            <input id={`${id}-green`} type="number" min="0" max="255" step="1" value="92" aria-describedby={`${id}-rgb-error`} data-color-green />
+          </label>
+          <label for={`${id}-blue`}>
+            <span>B · {copy.formats.blue}</span>
+            <input id={`${id}-blue`} type="number" min="0" max="255" step="1" value="53" aria-describedby={`${id}-rgb-error`} data-color-blue />
+          </label>
+        </div>
+        <p id={`${id}-rgb-error`} class="form-field__error" data-color-error="rgb" hidden></p>
+      </section>
+
+      <section class="color-format-row" data-color-format="hsl">
+        <div class="color-format-row__header">
+          <div>
+            <p class="status-panel__label">03 · {copy.formats.hsl}</p>
+            <h3><code data-color-code="hsl">hsl(11.58 100% 60.39%)</code></h3>
+          </div>
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            data-color-copy="hsl"
+            aria-label={`${copy.actions.copy} ${copy.formats.hsl}`}
+          >
+            {copy.actions.copy}
+          </button>
+        </div>
+        <div class="color-channel-grid">
+          <label for={`${id}-hue`}>
+            <span>H · {copy.formats.hue}</span>
+            <input id={`${id}-hue`} type="number" min="0" max="360" step="0.1" value="11.58" aria-describedby={`${id}-hsl-error`} data-color-hue />
+          </label>
+          <label for={`${id}-saturation`}>
+            <span>S · {copy.formats.saturation}</span>
+            <input id={`${id}-saturation`} type="number" min="0" max="100" step="0.1" value="100" aria-describedby={`${id}-hsl-error`} data-color-saturation />
+          </label>
+          <label for={`${id}-lightness`}>
+            <span>L · {copy.formats.lightness}</span>
+            <input id={`${id}-lightness`} type="number" min="0" max="100" step="0.1" value="60.39" aria-describedby={`${id}-hsl-error`} data-color-lightness />
+          </label>
+        </div>
+        <p id={`${id}-hsl-error`} class="form-field__error" data-color-error="hsl" hidden></p>
+      </section>
+    </fieldset>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-color-announcement></p>
+</div>
+
+<script>
+  import {
+    colorFromHsl,
+    colorFromRgb,
+    colorToHsl,
+    formatHexColor,
+    formatHslColor,
+    formatRgbColor,
+    getReadableInk,
+    parseHexColor,
+    type RgbaColor,
+  } from "@/lib/color-converter";
+
+  const root = document.querySelector(
+    "[data-color-workspace]:not([data-bound='true'])",
+  );
+
+  if (root instanceof HTMLElement) {
+    root.dataset.bound = "true";
+    const config = JSON.parse(root.dataset.config ?? "{}");
+    const copy = config.copy;
+    const swatch = root.querySelector("[data-color-swatch]");
+    const previewValue = root.querySelector("[data-color-preview-value]");
+    const previewInk = root.querySelector("[data-color-preview-ink]");
+    const canonical = root.querySelector("[data-color-canonical]");
+    const picker = root.querySelector("[data-color-picker]");
+    const alphaRange = root.querySelector("[data-color-alpha-range]");
+    const alphaNumber = root.querySelector("[data-color-alpha-number]");
+    const hexInput = root.querySelector("[data-color-hex]");
+    const redInput = root.querySelector("[data-color-red]");
+    const greenInput = root.querySelector("[data-color-green]");
+    const blueInput = root.querySelector("[data-color-blue]");
+    const hueInput = root.querySelector("[data-color-hue]");
+    const saturationInput = root.querySelector("[data-color-saturation]");
+    const lightnessInput = root.querySelector("[data-color-lightness]");
+    const rgbCode = root.querySelector('[data-color-code="rgb"]');
+    const hslCode = root.querySelector('[data-color-code="hsl"]');
+    const status = root.querySelector("[data-color-status]");
+    const announcement = root.querySelector("[data-color-announcement]");
+    const resetButton = root.querySelector("[data-color-reset]");
+
+    const isNumberInput = (element: Element | null): element is HTMLInputElement =>
+      element instanceof HTMLInputElement;
+
+    if (
+      swatch instanceof HTMLElement &&
+      previewValue instanceof HTMLElement &&
+      previewInk instanceof HTMLElement &&
+      canonical instanceof HTMLOutputElement &&
+      picker instanceof HTMLInputElement &&
+      isNumberInput(alphaRange) &&
+      isNumberInput(alphaNumber) &&
+      hexInput instanceof HTMLInputElement &&
+      isNumberInput(redInput) &&
+      isNumberInput(greenInput) &&
+      isNumberInput(blueInput) &&
+      isNumberInput(hueInput) &&
+      isNumberInput(saturationInput) &&
+      isNumberInput(lightnessInput) &&
+      rgbCode instanceof HTMLElement &&
+      hslCode instanceof HTMLElement &&
+      status instanceof HTMLElement &&
+      announcement instanceof HTMLElement &&
+      resetButton instanceof HTMLButtonElement
+    ) {
+      let color: RgbaColor = { alpha: 1, blue: 53, green: 92, red: 255 };
+      const errors = new Map(
+        Array.from(root.querySelectorAll("[data-color-error]"))
+          .filter((element): element is HTMLElement => element instanceof HTMLElement)
+          .map((element) => [element.dataset.colorError, element]),
+      );
+
+      const round = (value: number, places = 2) => {
+        const factor = 10 ** places;
+        return Math.round((value + Number.EPSILON) * factor) / factor;
+      };
+
+      const interpolate = (
+        template: string,
+        values: Record<string, string | number>,
+      ) =>
+        Object.entries(values).reduce(
+          (result, [key, value]) => result.replace(`{${key}}`, String(value)),
+          template,
+        );
+
+      const setError = (format: "alpha" | "hex" | "hsl" | "rgb", message: string) => {
+        const error = errors.get(format);
+        if (error) {
+          error.textContent = message;
+          error.hidden = false;
+        }
+        const formatRoot = root.querySelector(`[data-color-format="${format}"]`);
+        formatRoot?.querySelectorAll("input").forEach((input) => {
+          input.setAttribute("aria-invalid", "true");
+        });
+        if (format === "alpha") {
+          alphaNumber.setAttribute("aria-invalid", "true");
+        }
+        status.textContent = message;
+      };
+
+      const clearError = (format: "alpha" | "hex" | "hsl" | "rgb") => {
+        const error = errors.get(format);
+        if (error) {
+          error.hidden = true;
+          error.textContent = "";
+        }
+        const formatRoot = root.querySelector(`[data-color-format="${format}"]`);
+        formatRoot?.querySelectorAll("input").forEach((input) => {
+          input.removeAttribute("aria-invalid");
+        });
+        if (format === "alpha") {
+          alphaNumber.removeAttribute("aria-invalid");
+        }
+      };
+
+      const clearAllErrors = () => {
+        (["alpha", "hex", "hsl", "rgb"] as const).forEach(clearError);
+      };
+
+      const render = (
+        source: "alpha" | "hex" | "hsl" | "picker" | "reset" | "rgb",
+        canonicalizeSource = false,
+      ) => {
+        const hex = formatHexColor(color);
+        const opaqueHex = formatHexColor({ ...color, alpha: 1 });
+        const rgb = formatRgbColor(color);
+        const hslValue = colorToHsl(color);
+        const hsl = formatHslColor(color);
+        const ink = getReadableInk(color);
+
+        if (source !== "hex" || canonicalizeSource) {
+          hexInput.value = hex;
+        }
+        if (source !== "rgb" || canonicalizeSource) {
+          redInput.value = String(color.red);
+          greenInput.value = String(color.green);
+          blueInput.value = String(color.blue);
+        }
+        if (source !== "hsl" || canonicalizeSource) {
+          hueInput.value = String(round(hslValue.hue));
+          saturationInput.value = String(round(hslValue.saturation));
+          lightnessInput.value = String(round(hslValue.lightness));
+        }
+        if (source !== "alpha" || canonicalizeSource) {
+          const alphaPercentage = round(color.alpha * 100, 1);
+          alphaRange.value = String(alphaPercentage);
+          alphaNumber.value = String(alphaPercentage);
+        }
+
+        picker.value = opaqueHex;
+        rgbCode.textContent = rgb;
+        hslCode.textContent = hsl;
+        canonical.textContent = `${hex} · ${rgb}`;
+        previewValue.textContent = hex;
+        previewInk.textContent = `${copy.labels.previewInk}: ${ink}`;
+        swatch.style.setProperty("--preview-color", rgb);
+        swatch.dataset.previewInk = ink;
+        status.textContent =
+          source === "reset"
+            ? copy.messages.reset
+            : interpolate(copy.messages.updatedFrom, {
+                format: source === "picker" ? copy.labels.nativePicker : source.toUpperCase(),
+              });
+      };
+
+      const updateFromHex = () => {
+        const parsed = parseHexColor(hexInput.value);
+        if (!parsed.ok) {
+          setError("hex", copy.errors.hex);
+          return;
+        }
+        clearAllErrors();
+        color = parsed.color;
+        render("hex");
+      };
+
+      const updateFromRgb = () => {
+        const next = colorFromRgb(
+          redInput.valueAsNumber,
+          greenInput.valueAsNumber,
+          blueInput.valueAsNumber,
+          color.alpha,
+        );
+        if (!next) {
+          setError("rgb", copy.errors.rgb);
+          return;
+        }
+        clearAllErrors();
+        color = next;
+        render("rgb");
+      };
+
+      const updateFromHsl = () => {
+        const next = colorFromHsl(
+          hueInput.valueAsNumber,
+          saturationInput.valueAsNumber,
+          lightnessInput.valueAsNumber,
+          color.alpha,
+        );
+        if (!next) {
+          setError("hsl", copy.errors.hsl);
+          return;
+        }
+        clearAllErrors();
+        color = next;
+        render("hsl");
+      };
+
+      const updateAlpha = (value: number, source: "number" | "range") => {
+        if (!Number.isFinite(value) || value < 0 || value > 100) {
+          setError("alpha", copy.errors.alpha);
+          return;
+        }
+        clearAllErrors();
+        color = { ...color, alpha: value / 100 };
+        if (source === "number") {
+          alphaRange.value = String(value);
+        } else {
+          alphaNumber.value = String(value);
+        }
+        render("alpha");
+      };
+
+      hexInput.addEventListener("input", updateFromHex);
+      hexInput.addEventListener("blur", () => {
+        if (!hexInput.hasAttribute("aria-invalid")) {
+          render("hex", true);
+        }
+      });
+      [redInput, greenInput, blueInput].forEach((input) => {
+        input.addEventListener("input", updateFromRgb);
+        input.addEventListener("blur", () => {
+          if (!input.hasAttribute("aria-invalid")) {
+            render("rgb", true);
+          }
+        });
+      });
+      [hueInput, saturationInput, lightnessInput].forEach((input) => {
+        input.addEventListener("input", updateFromHsl);
+        input.addEventListener("blur", () => {
+          if (!input.hasAttribute("aria-invalid")) {
+            render("hsl", true);
+          }
+        });
+      });
+      alphaRange.addEventListener("input", () =>
+        updateAlpha(alphaRange.valueAsNumber, "range"),
+      );
+      alphaNumber.addEventListener("input", () =>
+        updateAlpha(alphaNumber.valueAsNumber, "number"),
+      );
+      alphaNumber.addEventListener("blur", () => {
+        if (!alphaNumber.hasAttribute("aria-invalid")) {
+          render("alpha", true);
+        }
+      });
+
+      picker.addEventListener("input", () => {
+        const parsed = parseHexColor(picker.value);
+        if (parsed.ok) {
+          clearAllErrors();
+          color = { ...parsed.color, alpha: color.alpha };
+          render("picker");
+        }
+      });
+
+      resetButton.addEventListener("click", () => {
+        color = { alpha: 1, blue: 53, green: 92, red: 255 };
+        clearAllErrors();
+        render("reset", true);
+        announcement.textContent = copy.messages.reset;
+      });
+
+      root.querySelectorAll("[data-color-copy]").forEach((element) => {
+        if (!(element instanceof HTMLButtonElement)) {
+          return;
+        }
+        element.addEventListener("click", async () => {
+          const format = element.dataset.colorCopy;
+          const value =
+            format === "hex"
+              ? formatHexColor(color)
+              : format === "rgb"
+                ? formatRgbColor(color)
+                : formatHslColor(color);
+          try {
+            await navigator.clipboard.writeText(value);
+            const message = interpolate(copy.messages.copied, {
+              format: String(format).toUpperCase(),
+            });
+            status.textContent = message;
+            announcement.textContent = message;
+          } catch {
+            status.textContent = copy.errors.clipboard;
+            announcement.textContent = copy.errors.clipboard;
+          }
+        });
+      });
+
+      render("reset", true);
+      status.textContent = copy.messages.idle;
+    }
+  }
+</script>

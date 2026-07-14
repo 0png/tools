@@ -109,6 +109,18 @@
 - Copy、Clear、Swap 等操作使用標準圖示並提供 tooltip。
 - 輸入區保持原始文字，錯誤位置要可定位，不只顯示「格式錯誤」。
 
+#### Base64 文字工具
+
+- Plain text 一律先以 UTF-8 轉成 bytes，Unicode、emoji、combining mark 與 BOM 必須可 exact round-trip；不完整 surrogate 必須拒絕，不可靜默換成 replacement character。
+- Decode 只忽略 ASCII whitespace，接受省略尾端 padding，但拒絕 Base64URL、錯置 padding、非 canonical pad bits 與非 UTF-8 binary output。
+- 切換模式、輸入變動或驗證失敗時，舊 output、copy、download、swap 必須立即失效，避免操作過期內容。
+
+#### Color Converter
+
+- Canonical model 使用 sRGB RGBA：RGB channel 為 0–255 整數，alpha 為 0–1；HEX 支援 3／4／6／8 位，HSL 使用 CSS sRGB 公式。
+- HEX6 ↔ RGB 必須 bit-exact；RGB → 顯示 HSL → RGB 的每個 channel 誤差不超過 1；HEX8 alpha round-trip 誤差不超過 0.002。
+- 原生 color input 只能是輔助；HEX、RGB、HSL 與 alpha 必須都有 visible label 的鍵盤輸入。無效輸入保留上一個有效 preview 與 raw value，不 silent clamp。
+
 ## Button
 
 ### 等級

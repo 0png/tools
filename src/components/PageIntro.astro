@@ -3,12 +3,13 @@ interface Props {
   eyebrow?: string;
   lead: string;
   title: string;
+  variant?: "default" | "reading";
 }
 
-const { eyebrow, lead, title } = Astro.props;
+const { eyebrow, lead, title, variant = "default" } = Astro.props;
 ---
 
-<section class="section-block">
+<section class:list={["section-block", `page-intro--${variant}`]}>
   <div class="content-shell page-stack">
     <div class="section-intro">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}

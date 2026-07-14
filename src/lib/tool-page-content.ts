@@ -85,14 +85,14 @@ const shellContentByToolId: Record<
     en: {
       faq: [
         {
-          question: "Will Unicode text be supported?",
+          question: "Does this support Unicode text?",
           answer:
-            "Yes. The tool implementation in T4.3 is expected to preserve Unicode round-trips instead of assuming ASCII-only input.",
+            "Yes. Text is converted through UTF-8 so emoji, Traditional Chinese, accents, and mixed scripts round-trip correctly.",
         },
         {
           question: "Can I swap encoded and decoded values?",
           answer:
-            "Yes. The shell already reserves space for input, result, and follow-up actions so swap and copy controls can land without layout churn.",
+            "Yes. Use the result as the next input to reverse the mode and verify a round-trip without leaving the workspace.",
         },
       ],
       howItWorks: [
@@ -101,28 +101,28 @@ const shellContentByToolId: Record<
         "Keep the result visible for copy, download, or another pass.",
       ],
       limits: [
-        "The actual encoder/decoder logic arrives in T4.3.",
+        "Input is guarded at 1,000,000 characters before conversion.",
         "Invalid Base64 input will surface as a local validation error, not a silent failure.",
         "The tool must preserve content locally and avoid network dependency for core flow.",
       ],
       resultBody:
-        "Encoded or decoded text will live here, with room for copy, download, and swap-related follow-up actions.",
+        "Encoded or decoded text stays here for copy, download, or another local pass.",
       resultTitle: "Encoded / decoded output",
       workspaceBody:
-        "This shell reserves the exact workspace/result rhythm needed for the real Base64 tool without mixing it into long-form copy below the fold.",
+        "Encode or decode UTF-8 text locally, then move the result back into the input when you want to verify a round-trip.",
       workspaceTitle: "Base64 workspace",
     },
     "zh-TW": {
       faq: [
         {
-          question: "會支援 Unicode 文字嗎？",
+          question: "支援 Unicode 文字嗎？",
           answer:
-            "會。T4.3 的實作會以 Unicode round-trip 正確為前提，不只是假設 ASCII。",
+            "支援。文字會先透過 UTF-8 轉換，因此 emoji、繁體中文、重音字元與混合語系都能正確 round-trip。",
         },
         {
-          question: "之後可以交換編碼前後內容嗎？",
+          question: "可以交換編碼前後內容嗎？",
           answer:
-            "可以。這個 shell 已先保留 input、result 與後續操作的位置，之後接 swap/copy 時不需要重排版面。",
+            "可以。把結果移回輸入會同時反轉模式，能直接在工作區檢查 round-trip。",
         },
       ],
       howItWorks: [
@@ -131,15 +131,15 @@ const shellContentByToolId: Record<
         "結果會保留在結果區，方便複製、下載或再處理一次。",
       ],
       limits: [
-        "真正的編解碼邏輯會在 T4.3 補上。",
+        "轉換前會以 1,000,000 字元作為輸入保護上限。",
         "無效的 Base64 輸入會以本地驗證錯誤呈現，不會靜默失敗。",
         "核心流程必須保持本地處理，不能依賴網路才能使用。",
       ],
       resultBody:
-        "之後的編碼或解碼結果會放在這裡，並接上複製、下載與 swap 後續操作。",
+        "編碼或解碼結果會留在這裡，方便複製、下載或再做一次本地處理。",
       resultTitle: "編碼 / 解碼結果",
       workspaceBody:
-        "這個共用 shell 先把 Base64 工具需要的工作區與結果節奏定下來，不讓真功能被下方 SEO 文案打斷。",
+        "在本地編碼或解碼 UTF-8 文字，也能把結果移回輸入直接檢查 round-trip。",
       workspaceTitle: "Base64 工作區",
     },
   },
@@ -147,14 +147,14 @@ const shellContentByToolId: Record<
     en: {
       faq: [
         {
-          question: "Will the final tool support HEX, RGB, and HSL?",
+          question: "Does this support HEX, RGB, and HSL?",
           answer:
-            "Yes. T4.4 will connect bidirectional conversion, alpha handling, and preview states to this shell.",
+            "Yes. Editing any valid format updates the other formats, shared alpha value, and live preview immediately.",
         },
         {
           question: "Is a browser color input required?",
           answer:
-            "No. The final tool will keep keyboard-friendly numeric fields alongside any visual picker.",
+            "No. Keyboard-friendly numeric fields remain available alongside the optional visual picker.",
         },
       ],
       howItWorks: [
@@ -163,28 +163,27 @@ const shellContentByToolId: Record<
         "Preview, copy actions, and alternate formats remain visible in the result area.",
       ],
       limits: [
-        "This shell goes live first; actual conversion logic arrives in T4.4.",
+        "HEX supports 3, 4, 6, or 8 digits; RGB, HSL, and alpha use explicit numeric ranges.",
         "Keyboard-friendly input remains mandatory even if a native color control is added.",
         "Result preview must stay usable in both light and dark themes.",
       ],
       resultBody:
-        "Color previews, converted values, and copy actions will live in this result area once the actual converter is connected.",
+        "The alpha-aware preview, converted values, and copy actions stay visible together.",
       resultTitle: "Converted values",
       workspaceBody:
-        "The shell already reserves room for input fields, options, and result preview so the final converter can stay compact and task-first.",
+        "Edit HEX, RGB, or HSL values and the local calibration desk keeps every representation in sync.",
       workspaceTitle: "Color workspace",
     },
     "zh-TW": {
       faq: [
         {
-          question: "最後會支援 HEX、RGB、HSL 嗎？",
+          question: "支援 HEX、RGB、HSL 嗎？",
           answer:
-            "會。T4.4 會把雙向轉換、alpha 與 preview 狀態接到這個 shell 上。",
+            "支援。編輯任一有效格式時，其他格式、共用 alpha 與即時預覽都會立刻同步。",
         },
         {
           question: "一定要靠瀏覽器 color input 嗎？",
-          answer:
-            "不用。最終工具仍會保留可鍵盤操作的數值欄位，不會只依賴視覺 picker。",
+          answer: "不用。可鍵盤操作的數值欄位會與選用的視覺 picker 一起保留。",
         },
       ],
       howItWorks: [
@@ -193,15 +192,14 @@ const shellContentByToolId: Record<
         "預覽、複製操作與其他格式值會留在結果區可直接使用。",
       ],
       limits: [
-        "目前先完成 shell，真正轉換邏輯會在 T4.4 接上。",
+        "HEX 支援 3、4、6 或 8 位；RGB、HSL 與 alpha 都有明確數值範圍。",
         "即使加入原生 color control，也必須保留鍵盤友善的替代輸入方式。",
         "結果預覽在亮色與暗色主題下都必須保持可用。",
       ],
-      resultBody:
-        "當真正 converter 接上後，色彩預覽、轉換值與複製操作會放在這個結果區。",
+      resultBody: "包含 alpha 的預覽、轉換值與複製操作會保持在同一個結果區。",
       resultTitle: "轉換結果",
       workspaceBody:
-        "這個 shell 先替 color converter 保留輸入欄位、選項與結果預覽的位置，讓最終介面維持緊湊、以任務為先。",
+        "編輯 HEX、RGB 或 HSL，色彩校準台會在本地同步所有表示方式。",
       workspaceTitle: "色彩工作區",
     },
   },

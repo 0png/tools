@@ -88,6 +88,33 @@ function getStatusLabel(tool: ToolListItem) {
                 <span>{tool.category.name}</span>
                 <span>{formatLocaleDate(locale, tool.updatedAt)}</span>
               </div>
+              <div
+                class:list={[
+                  "featured-tool-card__schematic",
+                  `featured-tool-card__schematic--${tool.id}`,
+                ]}
+              >
+                {tool.id === "json-formatter" ? (
+                  <>
+                    <span class="schematic-brace">{"{"}</span>
+                    <span class="schematic-lines"><i></i><i></i><i></i></span>
+                    <span class="schematic-brace">{"}"}</span>
+                  </>
+                ) : tool.id === "base64-encode-decode" ? (
+                  <>
+                    <span class="schematic-binary">01001000 01101001</span>
+                    <span class="schematic-arrow">→</span>
+                    <strong>SGk=</strong>
+                  </>
+                ) : (
+                  <>
+                    <span class="schematic-swatch schematic-swatch--one"></span>
+                    <span class="schematic-swatch schematic-swatch--two"></span>
+                    <span class="schematic-swatch schematic-swatch--three"></span>
+                    <strong>#FF5C35</strong>
+                  </>
+                )}
+              </div>
               <div class="featured-tool-card__badge-row">
                 <span class="badge badge--accent">{getProcessingLabel(tool)}</span>
                 <span class="badge badge--muted">{getStatusLabel(tool)}</span>

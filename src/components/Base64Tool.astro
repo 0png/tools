@@ -1,0 +1,459 @@
+---
+import type { Locale } from "@/i18n/site";
+import { MAX_BASE64_INPUT_CHARACTERS } from "@/lib/base64";
+import { getBase64Content } from "@/lib/base64-content";
+
+interface Props {
+  id?: string;
+  locale: Locale;
+}
+
+const { id: providedId, locale } = Astro.props;
+const id = providedId ?? `base64-tool-${locale}`;
+const copy = getBase64Content(locale);
+const config = { copy, maxCharacters: MAX_BASE64_INPUT_CHARACTERS };
+---
+
+<div
+  class="base64-tool"
+  data-base64-workspace
+  data-base64-mode="encode"
+  data-config={JSON.stringify(config)}
+>
+  <div class="base64-tool__topbar">
+    <div class="workbench-identity">
+      <span class="workbench-identity__signal" aria-hidden="true"></span>
+      <div>
+        <p class="workbench-identity__title">{copy.labels.workspace}</p>
+        <p class="workbench-identity__meta">{copy.labels.local}</p>
+      </div>
+    </div>
+
+    <div class="base64-tool__topbar-actions">
+      <div class="mode-switch" role="group" aria-label={copy.labels.mode}>
+        <button
+          class="mode-switch__button is-active"
+          type="button"
+          aria-pressed="true"
+          data-base64-mode-button="encode"
+        >
+          {copy.labels.encodeMode}
+        </button>
+        <button
+          class="mode-switch__button"
+          type="button"
+          aria-pressed="false"
+          data-base64-mode-button="decode"
+        >
+          {copy.labels.decodeMode}
+        </button>
+      </div>
+      <button class="button button--ghost button--small" type="button" data-base64-clear>
+        {copy.actions.clear}
+      </button>
+    </div>
+  </div>
+
+  <div class="base64-tool__panes">
+    <section class="base64-tool__pane" aria-labelledby={`${id}-input-label`}>
+      <div class="base64-tool__pane-header">
+        <div>
+          <p class="status-panel__label">{copy.labels.input}</p>
+          <label id={`${id}-input-label`} for={`${id}-input`} data-base64-input-label>
+            {copy.input.encodeLabel}
+          </label>
+        </div>
+        <span class="base64-tool__count" data-base64-input-count>0</span>
+      </div>
+
+      <textarea
+        id={`${id}-input`}
+        class="base64-tool__editor"
+        placeholder={copy.input.encodePlaceholder}
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        aria-describedby={`${id}-helper ${id}-error`}
+        data-base64-input
+      ></textarea>
+
+      <div class="base64-tool__pane-footer base64-tool__input-footer">
+        <div class="base64-tool__message">
+          <p id={`${id}-helper`} class="form-field__helper" data-base64-helper>
+            {copy.input.helper}
+          </p>
+          <p id={`${id}-error`} class="form-field__error" data-base64-error hidden></p>
+        </div>
+        <button class="button button--primary button--medium" type="button" data-base64-run>
+          {copy.actions.encode}
+        </button>
+      </div>
+    </section>
+
+    <section class="base64-tool__pane base64-tool__pane--output" aria-labelledby={`${id}-output-label`}>
+      <div class="base64-tool__pane-header">
+        <div>
+          <p class="status-panel__label">{copy.labels.output}</p>
+          <h2 id={`${id}-output-label`} data-base64-output-label>
+            {copy.output.encodeLabel}
+          </h2>
+        </div>
+        <button
+          class="button button--secondary button--small"
+          type="button"
+          data-base64-copy
+          disabled
+        >
+          {copy.actions.copy}
+        </button>
+      </div>
+
+      <div class="base64-tool__output-shell">
+        <div class="base64-tool__empty" data-base64-empty>
+          <span class="base64-tool__empty-glyph" aria-hidden="true">64</span>
+          <div>
+            <p class="base64-tool__empty-title">{copy.output.emptyTitle}</p>
+            <p class="card__copy">{copy.output.emptyBody}</p>
+          </div>
+        </div>
+        <textarea
+          class="base64-tool__editor base64-tool__output"
+          readonly
+          spellcheck="false"
+          aria-label={copy.output.encodeLabel}
+          data-base64-output
+          hidden
+        ></textarea>
+      </div>
+
+      <div class="base64-tool__pane-footer base64-tool__result-footer">
+        <div class="base64-tool__status">
+          <p class="base64-tool__status-title" data-base64-status-title>
+            {copy.messages.idleTitle}
+          </p>
+          <p class="base64-tool__status-body" data-base64-status-body>
+            {copy.messages.idleBody}
+          </p>
+          <div class="base64-tool__summary" data-base64-summary hidden></div>
+        </div>
+        <div class="base64-tool__result-actions">
+          <button
+            class="button button--ghost button--small"
+            type="button"
+            data-base64-swap
+            disabled
+          >
+            {copy.actions.swap}
+          </button>
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            data-base64-download
+            disabled
+          >
+            {copy.actions.download}
+          </button>
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-base64-announcement></p>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { runBase64, type Base64Action } from "@/lib/base64";
+
+  const root = document.querySelector(
+    "[data-base64-workspace]:not([data-bound='true'])",
+  );
+
+  if (root instanceof HTMLElement) {
+    root.dataset.bound = "true";
+
+    const config = JSON.parse(root.dataset.config ?? "{}");
+    const copy = config.copy;
+    const maxCharacters = Number(config.maxCharacters);
+    const input = root.querySelector("[data-base64-input]");
+    const output = root.querySelector("[data-base64-output]");
+    const inputLabel = root.querySelector("[data-base64-input-label]");
+    const outputLabel = root.querySelector("[data-base64-output-label]");
+    const inputCount = root.querySelector("[data-base64-input-count]");
+    const helper = root.querySelector("[data-base64-helper]");
+    const error = root.querySelector("[data-base64-error]");
+    const empty = root.querySelector("[data-base64-empty]");
+    const runButton = root.querySelector("[data-base64-run]");
+    const clearButton = root.querySelector("[data-base64-clear]");
+    const copyButton = root.querySelector("[data-base64-copy]");
+    const swapButton = root.querySelector("[data-base64-swap]");
+    const downloadButton = root.querySelector("[data-base64-download]");
+    const statusTitle = root.querySelector("[data-base64-status-title]");
+    const statusBody = root.querySelector("[data-base64-status-body]");
+    const summary = root.querySelector("[data-base64-summary]");
+    const announcement = root.querySelector("[data-base64-announcement]");
+
+    if (
+      input instanceof HTMLTextAreaElement &&
+      output instanceof HTMLTextAreaElement &&
+      inputLabel instanceof HTMLElement &&
+      outputLabel instanceof HTMLElement &&
+      inputCount instanceof HTMLElement &&
+      helper instanceof HTMLElement &&
+      error instanceof HTMLElement &&
+      empty instanceof HTMLElement &&
+      runButton instanceof HTMLButtonElement &&
+      clearButton instanceof HTMLButtonElement &&
+      copyButton instanceof HTMLButtonElement &&
+      swapButton instanceof HTMLButtonElement &&
+      downloadButton instanceof HTMLButtonElement &&
+      statusTitle instanceof HTMLElement &&
+      statusBody instanceof HTMLElement &&
+      summary instanceof HTMLElement &&
+      announcement instanceof HTMLElement
+    ) {
+      const modeButtons = Array.from(
+        root.querySelectorAll("[data-base64-mode-button]"),
+      ).filter(
+        (button): button is HTMLButtonElement => button instanceof HTMLButtonElement,
+      );
+      let mode: Base64Action = "encode";
+      let lastOutput = "";
+
+      const interpolate = (
+        template: string,
+        values: Record<string, string | number>,
+      ) =>
+        Object.entries(values).reduce(
+          (result, [key, value]) => result.replace(`{${key}}`, String(value)),
+          template,
+        );
+
+      const announce = (message: string) => {
+        announcement.textContent = message;
+      };
+
+      const setStatus = (title: string, body = "") => {
+        statusTitle.textContent = title;
+        statusBody.textContent = body;
+        announce(title);
+      };
+
+      const updateCount = () => {
+        inputCount.textContent = interpolate(copy.labels.characters, {
+          count: input.value.length.toLocaleString(),
+        });
+        inputCount.classList.toggle(
+          "is-over-limit",
+          input.value.length > maxCharacters,
+        );
+      };
+
+      const clearError = () => {
+        input.removeAttribute("aria-invalid");
+        error.hidden = true;
+        error.textContent = "";
+        helper.hidden = false;
+      };
+
+      const showError = (message: string) => {
+        input.setAttribute("aria-invalid", "true");
+        error.textContent = message;
+        error.hidden = false;
+        helper.hidden = true;
+        setStatus(message);
+        input.focus();
+      };
+
+      const updateMode = (nextMode: Base64Action, preserveInput = true) => {
+        mode = nextMode;
+        root.dataset.base64Mode = mode;
+        modeButtons.forEach((button) => {
+          const active = button.dataset.base64ModeButton === mode;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        const isEncode = mode === "encode";
+        inputLabel.textContent = isEncode
+          ? copy.input.encodeLabel
+          : copy.input.decodeLabel;
+        outputLabel.textContent = isEncode
+          ? copy.output.encodeLabel
+          : copy.output.decodeLabel;
+        input.placeholder = isEncode
+          ? copy.input.encodePlaceholder
+          : copy.input.decodePlaceholder;
+        output.setAttribute(
+          "aria-label",
+          isEncode ? copy.output.encodeLabel : copy.output.decodeLabel,
+        );
+        runButton.textContent = isEncode
+          ? copy.actions.encode
+          : copy.actions.decode;
+        clearError();
+
+        if (!preserveInput) {
+          input.value = "";
+          updateCount();
+        }
+      };
+
+      const setResultAvailability = (available: boolean) => {
+        copyButton.disabled = !available;
+        swapButton.disabled = !available;
+        downloadButton.disabled = !available;
+      };
+
+      const invalidateResult = () => {
+        output.value = "";
+        output.hidden = true;
+        empty.hidden = false;
+        summary.hidden = true;
+        summary.replaceChildren();
+        lastOutput = "";
+        setResultAvailability(false);
+      };
+
+      const renderSummary = (result: {
+        summary: {
+          inputBytes: number;
+          inputCharacters: number;
+          outputBytes: number;
+          outputCharacters: number;
+        };
+      }) => {
+        const tokens = [
+          `${copy.labels.input}: ${interpolate(copy.labels.characters, {
+            count: result.summary.inputCharacters.toLocaleString(),
+          })} · ${interpolate(copy.labels.bytes, {
+            count: result.summary.inputBytes.toLocaleString(),
+          })}`,
+          `${copy.labels.output}: ${interpolate(copy.labels.characters, {
+            count: result.summary.outputCharacters.toLocaleString(),
+          })} · ${interpolate(copy.labels.bytes, {
+            count: result.summary.outputBytes.toLocaleString(),
+          })}`,
+        ];
+
+        summary.replaceChildren();
+        tokens.forEach((token) => {
+          const item = document.createElement("span");
+          item.textContent = token;
+          summary.append(item);
+        });
+        summary.hidden = false;
+      };
+
+      const run = () => {
+        clearError();
+        const result = runBase64(input.value, mode);
+
+        if (!result.ok) {
+          const message =
+            result.code === "empty-input"
+              ? copy.errors.emptyInput
+              : result.code === "input-too-large"
+                ? copy.errors.inputTooLarge
+                : result.code === "invalid-unicode"
+                  ? copy.errors.invalidUnicode
+                : result.code === "invalid-utf8"
+                  ? copy.errors.invalidUtf8
+                  : copy.errors.invalidBase64;
+          invalidateResult();
+          showError(message);
+          return;
+        }
+
+        output.value = result.output;
+        output.hidden = false;
+        empty.hidden = true;
+        lastOutput = result.output;
+        setResultAvailability(true);
+        renderSummary(result);
+        setStatus(
+          mode === "encode" ? copy.messages.encoded : copy.messages.decoded,
+          copy.labels.local,
+        );
+      };
+
+      modeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const nextMode = button.dataset.base64ModeButton;
+          if (nextMode === "encode" || nextMode === "decode") {
+            invalidateResult();
+            updateMode(nextMode);
+            setStatus(copy.messages.idleTitle, copy.messages.idleBody);
+          }
+        });
+      });
+
+      runButton.addEventListener("click", run);
+      input.addEventListener("input", () => {
+        updateCount();
+        clearError();
+        invalidateResult();
+        setStatus(copy.messages.idleTitle, copy.messages.idleBody);
+      });
+      input.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          run();
+        }
+      });
+
+      clearButton.addEventListener("click", () => {
+        input.value = "";
+        invalidateResult();
+        clearError();
+        updateCount();
+        setStatus(copy.messages.idleTitle, copy.messages.idleBody);
+        input.focus();
+      });
+
+      swapButton.addEventListener("click", () => {
+        if (!lastOutput) {
+          return;
+        }
+        input.value = lastOutput;
+        invalidateResult();
+        updateMode(mode === "encode" ? "decode" : "encode");
+        updateCount();
+        setStatus(copy.messages.swapped, copy.labels.local);
+        input.focus();
+      });
+
+      copyButton.addEventListener("click", async () => {
+        if (!lastOutput) {
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(lastOutput);
+          setStatus(copy.messages.copied, copy.labels.local);
+        } catch {
+          output.focus();
+          output.select();
+          setStatus(copy.messages.copyUnavailable, copy.labels.local);
+        }
+      });
+
+      downloadButton.addEventListener("click", () => {
+        if (!lastOutput) {
+          return;
+        }
+        const blob = new Blob([lastOutput], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = mode === "encode" ? "base64-encoded.txt" : "base64-decoded.txt";
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+        setStatus(copy.messages.downloaded, copy.labels.local);
+      });
+
+      updateCount();
+    }
+  }
+</script>

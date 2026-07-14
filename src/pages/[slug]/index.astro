@@ -1,8 +1,12 @@
 ---
 import ToolPageLayout from "@/layouts/ToolPageLayout.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Base64Tool from "@/components/Base64Tool.astro";
+import ColorConverterTool from "@/components/ColorConverterTool.astro";
 import JsonFormatterTool from "@/components/JsonFormatterTool.astro";
 import { localizePath } from "@/i18n/site";
+import { getBase64Content } from "@/lib/base64-content";
+import { getColorConverterContent } from "@/lib/color-converter-content";
 import { getJsonFormatterContent } from "@/lib/json-formatter-content";
 import { getToolPageShellContent } from "@/lib/tool-page-content";
 import { getToolMetadataBySlug } from "@/lib/tools/metadata";
@@ -18,6 +22,12 @@ if (!tool) {
 const content = tool ? getToolPageShellContent(tool, locale) : null;
 const jsonFormatterContent =
   tool?.id === "json-formatter" ? getJsonFormatterContent(locale) : null;
+const base64Content =
+  tool?.id === "base64-encode-decode" ? getBase64Content(locale) : null;
+const colorConverterContent =
+  tool?.id === "color-converter" ? getColorConverterContent(locale) : null;
+const specificContent =
+  jsonFormatterContent ?? base64Content ?? colorConverterContent;
 ---
 
 {
@@ -25,11 +35,15 @@ const jsonFormatterContent =
     <ToolPageLayout
       locale={locale}
       tool={tool}
-      workspaceVariant={jsonFormatterContent ? "unified" : "default"}
+      workspaceVariant={specificContent ? "unified" : "default"}
     >
       <Fragment slot="workspace">
         {jsonFormatterContent ? (
           <JsonFormatterTool locale={locale} />
+        ) : base64Content ? (
+          <Base64Tool locale={locale} />
+        ) : colorConverterContent ? (
+          <ColorConverterTool locale={locale} />
         ) : (
           <div class="tool-page-shell__prose">
             <h2>{content.workspaceTitle}</h2>
@@ -39,7 +53,7 @@ const jsonFormatterContent =
       </Fragment>
 
       <Fragment slot="result">
-        {!jsonFormatterContent && (
+        {!specificContent && (
           <div class="tool-page-shell__prose">
             <h2>{content.resultTitle}</h2>
             <p>{content.resultBody}</p>
@@ -49,19 +63,19 @@ const jsonFormatterContent =
 
       <Fragment slot="how-it-works">
         <ol class="tool-page-shell__list tool-page-shell__list--ordered">
-          {(jsonFormatterContent?.howItWorks ?? content.howItWorks).map((item) => <li>{item}</li>)}
+          {(specificContent?.howItWorks ?? content.howItWorks).map((item) => <li>{item}</li>)}
         </ol>
       </Fragment>
 
       <Fragment slot="limits">
         <ul class="tool-page-shell__list">
-          {(jsonFormatterContent?.limits ?? content.limits).map((item) => <li>{item}</li>)}
+          {(specificContent?.limits ?? content.limits).map((item) => <li>{item}</li>)}
         </ul>
       </Fragment>
 
       <Fragment slot="faq">
         <div class="tool-page-shell__faq">
-          {(jsonFormatterContent?.faq ?? content.faq).map((entry) => (
+          {(specificContent?.faq ?? content.faq).map((entry) => (
             <article class="tool-page-shell__faq-item">
               <h3>{entry.question}</h3>
               <p>{entry.answer}</p>

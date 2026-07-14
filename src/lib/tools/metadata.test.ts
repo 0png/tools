@@ -25,7 +25,7 @@ describe("tool metadata catalog", () => {
   });
 
   it("returns the latest metadata update timestamp", () => {
-    expect(getLatestToolMetadataUpdate()).toBe("2026-06-21T00:00:00.000Z");
+    expect(getLatestToolMetadataUpdate()).toBe("2026-07-14T00:00:00.000Z");
   });
 
   it("rejects duplicate ids, duplicate slugs, and missing locales", () => {

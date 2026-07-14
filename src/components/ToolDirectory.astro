@@ -118,13 +118,13 @@ function renderCard(item: ToolListItem, copy: Props["copy"], locale: Locale): st
       : copy.statusAvailable;
 
   return `
-    <article class="tool-directory-card">
+    <a class="tool-directory-card" href="${item.url}">
       <div class="tool-directory-card__body">
         <p class="tool-directory-card__category">${item.category.name}</p>
         <h2 class="tool-directory-card__title">
-          <a href="${item.url}" class="tool-directory-card__link">
+          <span class="tool-directory-card__link">
             ${item.name}
-          </a>
+          </span>
         </h2>
         <p class="tool-directory-card__description">${item.description}</p>
       </div>
@@ -135,7 +135,7 @@ function renderCard(item: ToolListItem, copy: Props["copy"], locale: Locale): st
         </div>
         <span class="tool-directory-card__updated">${formatLocaleDate(locale, item.updatedAt, { dateStyle: "medium" })}</span>
       </div>
-    </article>
+    </a>
   `;
 }
 
@@ -495,13 +495,13 @@ const initialSummary = getSummaryLabel(
         grid.innerHTML = items
           .map(
             (item: DirectoryItem) => `
-              <article class="tool-directory-card">
+              <a class="tool-directory-card" href="${item.url}">
                 <div class="tool-directory-card__body">
                   <p class="tool-directory-card__category">${item.category.name}</p>
                   <h2 class="tool-directory-card__title">
-                    <a href="${item.url}" class="tool-directory-card__link">
+                    <span class="tool-directory-card__link">
                       ${item.name}
-                    </a>
+                    </span>
                   </h2>
                   <p class="tool-directory-card__description">${item.description}</p>
                 </div>
@@ -512,7 +512,7 @@ const initialSummary = getSummaryLabel(
                   </div>
                   <span class="tool-directory-card__updated">${formatLocaleDate(locale, item.updatedAt, { dateStyle: "medium" })}</span>
                 </div>
-              </article>
+              </a>
             `,
           )
           .join("");
