@@ -1,0 +1,230 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCopy, localizePath, type Locale } from "@/i18n/site";
+import type { ToolMetadata } from "@/lib/tools/metadata";
+import { getToolCategory, listToolMetadata } from "@/lib/tools/metadata";
+
+type RelatedTool = {
+  description: string;
+  href: string;
+  name: string;
+};
+
+interface Props {
+  locale: Locale;
+  tool: ToolMetadata;
+  workspaceVariant?: "default" | "unified";
+}
+
+const { locale, tool, workspaceVariant = "default" } = Astro.props;
+const hasUnifiedWorkspace = workspaceVariant === "unified";
+const copy = getCopy(locale);
+const apiLocale = locale === "zh-TW" ? "zh-Hant" : "en";
+const category = getToolCategory(tool.category);
+const localizedName = tool.name[apiLocale];
+const localizedDescription = tool.description[apiLocale];
+const localizedCategoryName = category.name[apiLocale];
+const pageTitle = `${localizedName} | 0png / tools`;
+const localizedUpdatedAt = tool.updatedAt;
+const breadcrumbs = [
+  {
+    href: localizePath("/tools/", locale),
+    label: copy.nav.tools,
+  },
+  {
+    href: `${localizePath("/tools/", locale)}?category=${tool.category}`,
+    label: localizedCategoryName,
+  },
+  {
+    label: localizedName,
+  },
+];
+
+const processingLabel =
+  tool.processing === "local"
+    ? copy.tools.localProcessing
+    : tool.processing === "p2p"
+      ? copy.tools.p2pProcessing
+      : copy.tools.assistedProcessing;
+const statusLabel =
+  tool.status === "beta" ? copy.tools.statusBeta : copy.tools.statusAvailable;
+const uploadLabel = tool.noUpload ? copy.tools.noUpload : null;
+const relatedTools: RelatedTool[] = listToolMetadata()
+  .filter((entry) => entry.id !== tool.id && entry.category === tool.category)
+  .slice(0, 3)
+  .map((entry) => ({
+    description: entry.description[apiLocale],
+    href: apiLocale === "zh-Hant" ? `/zh-tw/${entry.slug}/` : `/${entry.slug}/`,
+    name: entry.name[apiLocale],
+  }));
+
+const sectionLabels =
+  locale === "zh-TW"
+    ? {
+        faq: "常見問題",
+        howItWorks: "運作方式",
+        limits: "限制與說明",
+        privacy: "處理與隱私",
+        related: "相關工具",
+        result: "結果區",
+        updated: "更新日期",
+        workspace: "工作區",
+      }
+    : {
+        faq: "FAQ",
+        howItWorks: "How it works",
+        limits: "Limits and notes",
+        privacy: "Processing and privacy",
+        related: "Related tools",
+        result: "Result area",
+        updated: "Updated",
+        workspace: "Workspace",
+      };
+---
+
+<BaseLayout locale={locale} title={pageTitle} description={localizedDescription}>
+  <section class="tool-page-shell">
+    <div class="content-shell tool-page-shell__hero">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="tool-page-shell__header">
+        <div class="tool-page-shell__headline">
+          <p class="eyebrow">{localizedCategoryName}</p>
+          <h1 class="page-title tool-page-shell__title">{localizedName}</h1>
+          <p class="section-lead tool-page-shell__lead">{localizedDescription}</p>
+          <div class="tool-page-shell__badges" aria-label={sectionLabels.privacy}>
+            <span class="badge badge--accent">{processingLabel}</span>
+            {uploadLabel && <span class="badge badge--muted">{uploadLabel}</span>}
+            <span class="badge badge--muted">{statusLabel}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-shell tool-page-shell__workspace-grid">
+      <div
+        class:list={[
+          "tool-page-shell__workspace-column",
+          hasUnifiedWorkspace && "tool-page-shell__workspace-column--unified",
+        ]}
+      >
+        <section
+          class:list={[
+            "card",
+            "card--elevated",
+            "tool-page-shell__workspace",
+            hasUnifiedWorkspace && "tool-page-shell__workspace--unified",
+          ]}
+        >
+          {!hasUnifiedWorkspace && (
+            <div class="card__header">
+              <p class="status-panel__label">{sectionLabels.workspace}</p>
+            </div>
+          )}
+          <div class="card__body">
+            <slot name="workspace" />
+          </div>
+        </section>
+
+        {!hasUnifiedWorkspace && (
+          <section class="card tool-page-shell__result">
+            <div class="card__header">
+              <p class="status-panel__label">{sectionLabels.result}</p>
+            </div>
+            <div class="card__body">
+              <slot name="result" />
+            </div>
+          </section>
+        )}
+      </div>
+
+      <aside class="tool-page-shell__aside">
+        <section class="status-panel">
+          <div class="stack-sm">
+            <p class="status-panel__label">{sectionLabels.privacy}</p>
+            <h2 class="status-panel__title">{processingLabel}</h2>
+            <p class="card__copy">{localizedDescription}</p>
+          </div>
+
+          <dl class="status-grid">
+            <div>
+              <dt>{copy.tools.updatedLabel}</dt>
+              <dd>{localizedUpdatedAt}</dd>
+            </div>
+            <div>
+              <dt>{copy.nav.categories}</dt>
+              <dd>{localizedCategoryName}</dd>
+            </div>
+            <div>
+              <dt>{sectionLabels.limits}</dt>
+              <dd>
+                {tool.noUpload
+                  ? locale === "zh-TW"
+                    ? "核心資料流預設不上傳。"
+                    : "Core flow keeps uploads out by default."
+                  : locale === "zh-TW"
+                    ? "資料流會依實際處理模式誠實揭露。"
+                    : "The final tool must disclose its real data flow."}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+
+    <div class="content-shell tool-page-shell__sections">
+      <section class="card tool-page-shell__section">
+        <div class="card__header">
+          <p class="status-panel__label">{sectionLabels.howItWorks}</p>
+        </div>
+        <div class="card__body">
+          <slot name="how-it-works" />
+        </div>
+      </section>
+
+      <section class="card tool-page-shell__section">
+        <div class="card__header">
+          <p class="status-panel__label">{sectionLabels.limits}</p>
+        </div>
+        <div class="card__body">
+          <slot name="limits" />
+        </div>
+      </section>
+
+      <section class="card tool-page-shell__section">
+        <div class="card__header">
+          <p class="status-panel__label">{sectionLabels.faq}</p>
+        </div>
+        <div class="card__body">
+          <slot name="faq" />
+        </div>
+      </section>
+
+      {relatedTools.length > 0 && (
+        <section class="tool-page-shell__related">
+          <div class="section-intro">
+            <p class="eyebrow">{sectionLabels.related}</p>
+            <h2>{sectionLabels.related}</h2>
+          </div>
+
+          <div class="tool-page-shell__related-grid">
+            {
+              relatedTools.map((relatedTool) => (
+                <a class="tool-directory-card" href={relatedTool.href}>
+                  <div class="tool-directory-card__body">
+                    <p class="tool-directory-card__category">{localizedCategoryName}</p>
+                    <h3 class="tool-directory-card__title">
+                      <span class="tool-directory-card__link">{relatedTool.name}</span>
+                    </h3>
+                    <p class="tool-directory-card__description">{relatedTool.description}</p>
+                  </div>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+      )}
+    </div>
+  </section>
+</BaseLayout>

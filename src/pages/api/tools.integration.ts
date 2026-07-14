@@ -59,6 +59,33 @@ describe("GET /api/tools", () => {
     });
   });
 
+  it("supports search-driven pagination from the directory endpoint", async () => {
+    const response = await GET({
+      request: new Request(
+        "https://tools.0png.dev/api/tools?locale=en&q=developer&page=1&limit=2",
+      ),
+    } as never);
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      data: {
+        items: [
+          {
+            id: "json-formatter",
+          },
+          {
+            id: "base64-encode-decode",
+          },
+        ],
+        locale: "en",
+        page: 1,
+        pageSize: 2,
+        totalItems: 3,
+        totalPages: 2,
+      },
+    });
+  });
+
   it("rejects invalid query values and enforces server limits", async () => {
     const invalidResponse = await GET({
       request: new Request(

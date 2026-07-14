@@ -19,7 +19,7 @@ interface Props {
 const { locale, pathname, search = "", variant } = Astro.props;
 const copy = getCopy(locale);
 const normalizedPath = stripLocalePrefix(pathname);
-const currentPathWithSearch = search ? `${pathname}${search}` : pathname;
+const homeHref = locale === "en" ? "/" : "/zh-tw/";
 const languageOptions = [
   { locale: "en" as const, href: buildLocaleSwitchPath(pathname, "en", search) },
   {
@@ -68,22 +68,17 @@ const docsHref = localizePath("/docs/", locale);
 const requestHref = localizePath("/request-a-tool/", locale);
 ---
 
-<header class:list={["site-header", `site-header--${variant}`]}>
+<header class:list={["site-header", `site-header--${variant}`]} data-site-header>
   <div class="wide-shell">
     <div class="site-header__inner">
-      <a class="brand-mark" href={locale === "en" ? "/" : "/zh-tw/"}>
-        <span class="brand-mark__core">{copy.meta.siteTitle.split(" / ")[0]}</span>
+      <a class="brand-mark" href={homeHref}>
+        <span class="brand-mark__core" aria-label={copy.meta.siteTitle.split(" / ")[0]}>
+          <span class="brand-mark__zero">0</span><span class="brand-mark__word">png</span>
+        </span>
         <span class="brand-mark__suffix">{copy.nav.brandSuffix}</span>
       </a>
 
       <nav class="site-nav site-nav--desktop" aria-label="Primary">
-        <a
-          class:list={["site-nav__link", isHome && "is-active"]}
-          href={locale === "en" ? "/" : "/zh-tw/"}
-          aria-current={isHome ? "page" : undefined}
-        >
-          {copy.nav.home}
-        </a>
         <a
           class:list={[
             "site-nav__link",
@@ -143,16 +138,17 @@ const requestHref = localizePath("/request-a-tool/", locale);
       </nav>
 
       <div class="header-actions header-actions--desktop">
-        <a
+        <button
           class="search-entry"
-          href={toolsHref}
+          type="button"
           aria-label={copy.nav.searchAria}
           title={copy.nav.searchAria}
+          data-command-search-trigger
         >
           <Icon name="search" size={18} />
           <span class="search-entry__label">{copy.nav.search}</span>
           <span class="search-entry__shortcut">Ctrl + K</span>
-        </a>
+        </button>
         <div class="nav-dropdown nav-dropdown--locale" data-nav-dropdown>
           <button
             class="icon-pill icon-pill--locale"
@@ -194,15 +190,16 @@ const requestHref = localizePath("/request-a-tool/", locale);
       </div>
 
       <div class="header-actions header-actions--mobile">
-        <a
+        <button
           class="icon-button icon-button--secondary"
-          href={toolsHref}
+          type="button"
           aria-label={copy.nav.searchAria}
           title={copy.nav.searchAria}
+          data-command-search-trigger
         >
           <Icon name="search" />
-        </a>
-        <ThemeControls locale={locale} />
+        </button>
+        <ThemeControls locale={locale} compact />
         <button
           class="icon-button icon-button--secondary"
           type="button"
@@ -240,15 +237,15 @@ const requestHref = localizePath("/request-a-tool/", locale);
         </button>
       </div>
       <div class="mobile-nav-sheet__body">
-        <a class="mobile-nav-sheet__search" href={toolsHref}>
+        <button class="mobile-nav-sheet__search" type="button" data-command-search-trigger>
           <Icon name="search" />
           <span>{copy.nav.search}</span>
           <span class="mobile-nav-sheet__search-meta">{copy.nav.searchMeta}</span>
-        </a>
+        </button>
         <nav class="mobile-nav-list" aria-label="Mobile">
           <a
             class:list={["mobile-nav-list__link", isHome && "is-active"]}
-            href={locale === "en" ? "/" : "/zh-tw/"}
+            href={homeHref}
             aria-current={isHome ? "page" : undefined}
           >
             {copy.nav.home}
@@ -313,10 +310,10 @@ const requestHref = localizePath("/request-a-tool/", locale);
         <div class="mobile-nav-sheet__group">
           <p class="status-panel__label">{copy.nav.quickLinks}</p>
           <div class="mobile-link-grid">
+            <a href={homeHref}>{copy.nav.home}</a>
             <a href={docsHref}>{copy.nav.docs}</a>
             <a href={localizePath("/privacy/", locale)}>{copy.footer.privacy}</a>
             <a href={localizePath("/terms/", locale)}>{copy.footer.terms}</a>
-            <a href={currentPathWithSearch}>{copy.nav.currentPage}</a>
           </div>
         </div>
       </div>
@@ -326,7 +323,7 @@ const requestHref = localizePath("/request-a-tool/", locale);
 
 <script is:inline>
   (() => {
-    const root = document.currentScript?.closest("header");
+    const root = document.querySelector("[data-site-header]:not([data-bound='true'])");
     if (!root || root.dataset.bound === "true") {
       return;
     }
@@ -337,6 +334,15 @@ const requestHref = localizePath("/request-a-tool/", locale);
     const mobileMenu = root.querySelector("[data-mobile-menu]");
     const mobileTrigger = root.querySelector("[data-mobile-menu-trigger]");
     const closeTargets = Array.from(root.querySelectorAll("[data-mobile-menu-close]"));
+    const focusableSelector = [
+      "a[href]",
+      "button:not([disabled])",
+      "summary",
+      "input:not([disabled])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(",");
 
     const closeAllDropdowns = () => {
       dropdowns.forEach((dropdown) => {
@@ -351,16 +357,27 @@ const requestHref = localizePath("/request-a-tool/", locale);
       });
     };
 
-    const closeMobileMenu = () => {
+    const closeAllDropdownsAndFocus = () => {
+      const expandedTrigger = root.querySelector('[data-nav-trigger][aria-expanded="true"]');
+      closeAllDropdowns();
+      if (expandedTrigger instanceof HTMLButtonElement) {
+        expandedTrigger.focus();
+      }
+    };
+
+    const closeMobileMenu = (restoreFocus = true) => {
       if (!(mobileMenu instanceof HTMLElement) || !(mobileTrigger instanceof HTMLButtonElement)) {
         return;
       }
 
+      const wasOpen = !mobileMenu.hidden;
       mobileMenu.hidden = true;
       mobileMenu.setAttribute("aria-hidden", "true");
       mobileTrigger.setAttribute("aria-expanded", "false");
-      mobileTrigger.focus();
       document.body.classList.remove("has-mobile-menu");
+      if (wasOpen && restoreFocus) {
+        mobileTrigger.focus();
+      }
     };
 
     dropdowns.forEach((dropdown) => {
@@ -384,17 +401,47 @@ const requestHref = localizePath("/request-a-tool/", locale);
         return;
       }
 
-      if (!root.contains(event.target)) {
-        closeAllDropdowns();
-      }
+      dropdowns.forEach((dropdown) => {
+        if (dropdown.contains(event.target)) {
+          return;
+        }
+
+        const trigger = dropdown.querySelector("[data-nav-trigger]");
+        const panel = dropdown.querySelector("[data-nav-panel]");
+        if (trigger instanceof HTMLButtonElement && panel instanceof HTMLElement) {
+          trigger.setAttribute("aria-expanded", "false");
+          panel.hidden = true;
+        }
+      });
     });
 
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") {
+        if (
+          event.key === "Tab" &&
+          mobileMenu instanceof HTMLElement &&
+          !mobileMenu.hidden
+        ) {
+          const focusable = Array.from(
+            mobileMenu.querySelectorAll(focusableSelector),
+          ).filter((element) => element instanceof HTMLElement && !element.hasAttribute("hidden"));
+          const first = focusable[0];
+          const last = focusable.at(-1);
+
+          if (first instanceof HTMLElement && last instanceof HTMLElement) {
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
         return;
       }
 
-      closeAllDropdowns();
+      closeAllDropdownsAndFocus();
 
       if (mobileMenu instanceof HTMLElement && !mobileMenu.hidden) {
         closeMobileMenu();
@@ -422,6 +469,16 @@ const requestHref = localizePath("/request-a-tool/", locale);
       target.addEventListener("click", () => {
         closeMobileMenu();
       });
+    });
+
+    root.addEventListener("click", (event) => {
+      const trigger = (event.target instanceof HTMLElement)
+        ? event.target.closest("[data-command-search-trigger]")
+        : null;
+
+      if (trigger && mobileMenu instanceof HTMLElement && !mobileMenu.hidden) {
+        closeMobileMenu(false);
+      }
     });
   })();
 </script>

@@ -1,0 +1,725 @@
+---
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import {
+  formatLocaleDate,
+  formatLocaleNumber,
+  getApiLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/site";
+import { listTools, type ToolListItem } from "@/lib/tools/catalog";
+import {
+  getToolCategory,
+  isToolCategoryId,
+  listToolMetadata,
+  toolCategories,
+} from "@/lib/tools/metadata";
+
+interface Props {
+  locale: Locale;
+  url: URL;
+  copy: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchButton: string;
+    allCategories: string;
+    filtersLabel: string;
+    resultSummary: string;
+    resultSummaryQuery: string;
+    emptyTitle: string;
+    emptyBody: string;
+    emptyAction: string;
+    loadingTitle: string;
+    loadingBody: string;
+    errorTitle: string;
+    errorBody: string;
+    errorRetry: string;
+    previousPage: string;
+    nextPage: string;
+    pageLabel: string;
+    noUpload: string;
+    localProcessing: string;
+    p2pProcessing: string;
+    assistedProcessing: string;
+    statusAvailable: string;
+    statusBeta: string;
+    updatedLabel: string;
+  };
+}
+
+const PAGE_SIZE = 9;
+
+function buildDirectoryHref(
+  basePath: string,
+  options: {
+    category?: string;
+    page?: number;
+    q?: string;
+  },
+): string {
+  const url = new URL(basePath, "https://tools.0png.dev");
+
+  if (options.q?.trim()) {
+    url.searchParams.set("q", options.q.trim());
+  }
+
+  if (options.category) {
+    url.searchParams.set("category", options.category);
+  }
+
+  if (options.page && options.page > 1) {
+    url.searchParams.set("page", String(options.page));
+  }
+
+  return `${url.pathname}${url.search}`;
+}
+
+function getSummaryLabel(
+  copy: Props["copy"],
+  locale: Locale,
+  count: number,
+  query: string,
+): string {
+  const formattedCount = formatLocaleNumber(locale, count);
+
+  if (!query) {
+    return copy.resultSummary.replace("{count}", formattedCount);
+  }
+
+  return copy.resultSummaryQuery
+    .replace("{count}", formattedCount)
+    .replace("{query}", query);
+}
+
+function getProcessingLabel(
+  processing: ToolListItem["processing"],
+  copy: Props["copy"],
+): string {
+  if (processing === "local") {
+    return copy.localProcessing;
+  }
+
+  if (processing === "p2p") {
+    return copy.p2pProcessing;
+  }
+
+  return copy.assistedProcessing;
+}
+
+function renderCard(item: ToolListItem, copy: Props["copy"], locale: Locale): string {
+  const secondaryBadge = item.noUpload
+    ? copy.noUpload
+    : item.status === "beta"
+      ? copy.statusBeta
+      : copy.statusAvailable;
+
+  return `
+    <article class="tool-directory-card">
+      <div class="tool-directory-card__body">
+        <p class="tool-directory-card__category">${item.category.name}</p>
+        <h2 class="tool-directory-card__title">
+          <a href="${item.url}" class="tool-directory-card__link">
+            ${item.name}
+          </a>
+        </h2>
+        <p class="tool-directory-card__description">${item.description}</p>
+      </div>
+      <div class="tool-directory-card__meta">
+        <div class="tool-directory-card__badges">
+          <span class="badge badge--accent">${getProcessingLabel(item.processing, copy)}</span>
+          <span class="badge badge--muted">${secondaryBadge}</span>
+        </div>
+        <span class="tool-directory-card__updated">${formatLocaleDate(locale, item.updatedAt, { dateStyle: "medium" })}</span>
+      </div>
+    </article>
+  `;
+}
+
+const { locale, url, copy } = Astro.props;
+const apiLocale = getApiLocale(locale);
+const toolsHref = localizePath("/tools/", locale);
+const query = url.searchParams.get("q")?.trim() ?? "";
+const categoryParam = url.searchParams.get("category");
+const activeCategory =
+  categoryParam && isToolCategoryId(categoryParam) ? categoryParam : undefined;
+const requestedPage = Number(url.searchParams.get("page") ?? "1");
+const currentPage =
+  Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+
+const initialResponse = listTools({
+  category: activeCategory,
+  limit: PAGE_SIZE,
+  locale: apiLocale,
+  page: currentPage,
+  query,
+  sort: "sortOrder",
+});
+
+const publicCategoryIds = new Set(listToolMetadata().map((tool) => tool.category));
+
+const categories = toolCategories
+  .filter((category) => publicCategoryIds.has(category.id))
+  .map((category) => ({
+    href: buildDirectoryHref(toolsHref, {
+      category: category.id,
+      q: query,
+    }),
+    id: category.id,
+    label: getToolCategory(category.id).name[apiLocale],
+  }));
+
+const initialState = initialResponse.items.length > 0 ? "results" : "empty";
+const initialSummary = getSummaryLabel(
+  copy,
+  locale,
+  initialResponse.totalItems,
+  query,
+);
+---
+
+<section class="section-block tool-directory-page">
+  <div
+    class="content-shell tool-directory"
+    data-tool-directory
+    data-locale={locale}
+    data-base-href={toolsHref}
+    data-page-size={String(PAGE_SIZE)}
+  >
+    <div class="section-intro section-intro--split">
+      <div>
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <h1 class="page-title">{copy.title}</h1>
+      </div>
+      <p class="section-lead">{copy.lead}</p>
+    </div>
+
+    <div class="tool-directory__controls">
+      <form
+        class="tool-directory__search"
+        action={toolsHref}
+        method="get"
+        role="search"
+        data-tool-directory-search
+      >
+        <label class="sr-only" for={`tool-directory-search-${locale}`}>{copy.searchLabel}</label>
+        {activeCategory && <input type="hidden" name="category" value={activeCategory} />}
+        <div class="tool-directory__search-shell">
+          <Icon name="search" size={18} />
+          <input
+            id={`tool-directory-search-${locale}`}
+            class="tool-directory__search-input"
+            type="search"
+            name="q"
+            value={query}
+            placeholder={copy.searchPlaceholder}
+            autocomplete="off"
+            spellcheck="false"
+            data-tool-directory-input
+          />
+          <Button type="submit" size="medium">{copy.searchButton}</Button>
+        </div>
+      </form>
+
+      <div
+        class="tool-directory__filters"
+        aria-label={copy.filtersLabel}
+      >
+        <a
+          class:list={[
+            "tool-directory__filter-chip",
+            !activeCategory && "is-active",
+          ]}
+          href={buildDirectoryHref(toolsHref, { q: query })}
+          aria-current={!activeCategory ? "page" : undefined}
+          data-tool-directory-filter
+        >
+          {copy.allCategories}
+        </a>
+
+        {categories.map((category) => (
+          <a
+            class:list={[
+              "tool-directory__filter-chip",
+              activeCategory === category.id && "is-active",
+            ]}
+            href={category.href}
+            aria-current={activeCategory === category.id ? "page" : undefined}
+            data-tool-directory-filter
+          >
+            {category.label}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="tool-directory__summary-row">
+      <p class="tool-directory__summary" data-tool-directory-summary>{initialSummary}</p>
+      <p class="tool-directory__updated">
+        {copy.updatedLabel}
+        {" "}
+        <span data-tool-directory-updated>
+          {formatLocaleDate(locale, initialResponse.generatedAt, { dateStyle: "medium" })}
+        </span>
+      </p>
+    </div>
+
+    <div class="tool-directory__status" data-tool-directory-state="loading" hidden>
+      <h2 class="tool-directory__status-title">{copy.loadingTitle}</h2>
+      <p>{copy.loadingBody}</p>
+    </div>
+
+    <div class="tool-directory__status" data-tool-directory-state="error" hidden>
+      <h2 class="tool-directory__status-title">{copy.errorTitle}</h2>
+      <p>{copy.errorBody}</p>
+      <Button type="button" variant="secondary" data-tool-directory-retry>
+        {copy.errorRetry}
+      </Button>
+    </div>
+
+    <div class="tool-directory__status" data-tool-directory-state="empty" hidden={initialState !== "empty"}>
+      <h2 class="tool-directory__status-title">{copy.emptyTitle}</h2>
+      <p>{copy.emptyBody}</p>
+      <a class="button button--secondary button--medium" href={toolsHref}>
+        {copy.emptyAction}
+      </a>
+    </div>
+
+    <div data-tool-directory-state="results" hidden={initialState !== "results"}>
+      <div class="tool-directory__grid" data-tool-directory-grid>
+        {initialResponse.items.map((item) => (
+          <Fragment set:html={renderCard(item, copy, locale)} />
+        ))}
+      </div>
+
+      <nav
+        class="tool-directory__pagination"
+        aria-label="Pagination"
+        data-tool-directory-pagination
+        hidden={initialResponse.totalPages <= 1}
+      >
+        <a
+          class:list={[
+            "tool-directory__page-link",
+            currentPage <= 1 && "is-disabled",
+          ]}
+          href={buildDirectoryHref(toolsHref, {
+            category: activeCategory,
+            page: Math.max(1, currentPage - 1),
+            q: query,
+          })}
+          aria-disabled={currentPage <= 1 ? "true" : undefined}
+          data-page-direction="previous"
+        >
+          {copy.previousPage}
+        </a>
+
+        <p class="tool-directory__page-label" data-tool-directory-page-label>
+          {copy.pageLabel
+            .replace("{page}", formatLocaleNumber(locale, initialResponse.page))
+            .replace("{total}", formatLocaleNumber(locale, initialResponse.totalPages || 1))}
+        </p>
+
+        <a
+          class:list={[
+            "tool-directory__page-link",
+            (initialResponse.totalPages === 0 || currentPage >= initialResponse.totalPages) &&
+              "is-disabled",
+          ]}
+          href={buildDirectoryHref(toolsHref, {
+            category: activeCategory,
+            page:
+              initialResponse.totalPages === 0
+                ? 1
+                : Math.min(initialResponse.totalPages, currentPage + 1),
+            q: query,
+          })}
+          aria-disabled={
+            initialResponse.totalPages === 0 || currentPage >= initialResponse.totalPages
+              ? "true"
+              : undefined
+          }
+          data-page-direction="next"
+        >
+          {copy.nextPage}
+        </a>
+      </nav>
+    </div>
+
+    <script
+      type="application/json"
+      data-tool-directory-copy
+      is:inline
+      set:html={JSON.stringify(copy)}
+    ></script>
+  </div>
+</section>
+
+<script>
+  import { createApiClient } from "@/lib/api/client";
+  import { formatLocaleDate, type Locale } from "@/i18n/site";
+  import type { ApiResponseMap } from "@/lib/api/contracts";
+
+  type DirectoryParams = {
+    category?: string;
+    page: number;
+    q: string;
+  };
+
+  type HistoryMode = "push" | "replace";
+  type DirectoryResponse = ApiResponseMap["tools"];
+  type DirectoryItem = DirectoryResponse["items"][number];
+  type ToolDirectoryCopy = {
+    resultSummary: string;
+    resultSummaryQuery: string;
+    localProcessing: string;
+    p2pProcessing: string;
+    assistedProcessing: string;
+    noUpload: string;
+    statusBeta: string;
+    statusAvailable: string;
+    pageLabel: string;
+  };
+
+  function buildDirectoryHref(baseHref: string, params: DirectoryParams) {
+    const url = new URL(baseHref, window.location.origin);
+
+    if (params.q) {
+      url.searchParams.set("q", params.q);
+    }
+
+    if (params.category) {
+      url.searchParams.set("category", params.category);
+    }
+
+    if (params.page && params.page > 1) {
+      url.searchParams.set("page", String(params.page));
+    }
+
+    return `${url.pathname}${url.search}`;
+  }
+
+  function readParamsFromUrl(value: string): DirectoryParams {
+    const url = new URL(value, window.location.origin);
+    const page = Number(url.searchParams.get("page") ?? "1");
+
+    return {
+      category: url.searchParams.get("category") ?? undefined,
+      page: Number.isInteger(page) && page > 0 ? page : 1,
+      q: url.searchParams.get("q")?.trim() ?? "",
+    };
+  }
+
+  const root = document.querySelector("[data-tool-directory]");
+
+  if (root instanceof HTMLElement && root.dataset.bound !== "true") {
+    root.dataset.bound = "true";
+
+    const locale = (root.dataset.locale ?? "en") as Locale;
+    const baseHref = root.dataset.baseHref ?? "/tools/";
+    const pageSize = Number(root.dataset.pageSize ?? "9");
+    const copyScript = root.querySelector("[data-tool-directory-copy]");
+    const client = createApiClient({ locale });
+    const copy =
+      copyScript instanceof HTMLScriptElement
+        ? (JSON.parse(copyScript.textContent ?? "{}") as ToolDirectoryCopy)
+        : null;
+    const searchForm = root.querySelector("[data-tool-directory-search]");
+    const searchInput = root.querySelector("[data-tool-directory-input]");
+    const filters = Array.from(root.querySelectorAll("[data-tool-directory-filter]"));
+    const summary = root.querySelector("[data-tool-directory-summary]");
+    const updated = root.querySelector("[data-tool-directory-updated]");
+    const grid = root.querySelector("[data-tool-directory-grid]");
+    const pagination = root.querySelector("[data-tool-directory-pagination]");
+    const pageLabel = root.querySelector("[data-tool-directory-page-label]");
+    const retryButton = root.querySelector("[data-tool-directory-retry]");
+    const stateNodes = {
+      empty: root.querySelector('[data-tool-directory-state="empty"]'),
+      error: root.querySelector('[data-tool-directory-state="error"]'),
+      loading: root.querySelector('[data-tool-directory-state="loading"]'),
+      results: root.querySelector('[data-tool-directory-state="results"]'),
+    };
+
+    if (
+      copy &&
+      searchForm instanceof HTMLFormElement &&
+      searchInput instanceof HTMLInputElement &&
+      summary instanceof HTMLElement &&
+      updated instanceof HTMLElement &&
+      grid instanceof HTMLElement &&
+      pagination instanceof HTMLElement &&
+      pageLabel instanceof HTMLElement
+    ) {
+      let lastParams = readParamsFromUrl(window.location.href);
+      let activeUrl = window.location.href;
+
+      const setState = (
+        state: "empty" | "error" | "loading" | "results",
+      ) => {
+        Object.entries(stateNodes).forEach(([key, node]) => {
+          if (node instanceof HTMLElement) {
+            node.hidden = key !== state;
+          }
+        });
+      };
+
+      const buildSummary = (totalItems: number, query: string) => {
+        if (!query) {
+          return copy.resultSummary.replace(
+            "{count}",
+            new Intl.NumberFormat(locale).format(totalItems),
+          );
+        }
+
+        return copy.resultSummaryQuery
+          .replace("{count}", new Intl.NumberFormat(locale).format(totalItems))
+          .replace("{query}", query);
+      };
+
+      const getProcessingLabel = (processing: DirectoryItem["processing"]) => {
+        if (processing === "local") {
+          return copy.localProcessing;
+        }
+
+        if (processing === "p2p") {
+          return copy.p2pProcessing;
+        }
+
+        return copy.assistedProcessing;
+      };
+
+      const renderGrid = (items: DirectoryItem[]) => {
+        grid.innerHTML = items
+          .map(
+            (item: DirectoryItem) => `
+              <article class="tool-directory-card">
+                <div class="tool-directory-card__body">
+                  <p class="tool-directory-card__category">${item.category.name}</p>
+                  <h2 class="tool-directory-card__title">
+                    <a href="${item.url}" class="tool-directory-card__link">
+                      ${item.name}
+                    </a>
+                  </h2>
+                  <p class="tool-directory-card__description">${item.description}</p>
+                </div>
+                <div class="tool-directory-card__meta">
+                  <div class="tool-directory-card__badges">
+                    <span class="badge badge--accent">${getProcessingLabel(item.processing)}</span>
+                    <span class="badge badge--muted">${item.noUpload ? copy.noUpload : item.status === "beta" ? copy.statusBeta : copy.statusAvailable}</span>
+                  </div>
+                  <span class="tool-directory-card__updated">${formatLocaleDate(locale, item.updatedAt, { dateStyle: "medium" })}</span>
+                </div>
+              </article>
+            `,
+          )
+          .join("");
+      };
+
+      const updatePagination = (
+        params: DirectoryParams,
+        response: DirectoryResponse,
+      ) => {
+        const previousLink = pagination.querySelector('[data-page-direction="previous"]');
+        const nextLink = pagination.querySelector('[data-page-direction="next"]');
+        const isFirstPage = response.page <= 1;
+        const isLastPage =
+          response.totalPages === 0 || response.page >= response.totalPages;
+
+        pagination.hidden = response.totalPages <= 1;
+        pageLabel.textContent = copy.pageLabel
+          .replace("{page}", new Intl.NumberFormat(locale).format(response.page))
+          .replace(
+            "{total}",
+            new Intl.NumberFormat(locale).format(response.totalPages || 1),
+          );
+
+        if (previousLink instanceof HTMLAnchorElement) {
+          previousLink.href = buildDirectoryHref(baseHref, {
+            category: params.category,
+            page: Math.max(1, response.page - 1),
+            q: params.q,
+          });
+          previousLink.classList.toggle("is-disabled", isFirstPage);
+          if (isFirstPage) {
+            previousLink.setAttribute("aria-disabled", "true");
+          } else {
+            previousLink.removeAttribute("aria-disabled");
+          }
+        }
+
+        if (nextLink instanceof HTMLAnchorElement) {
+          nextLink.href = buildDirectoryHref(baseHref, {
+            category: params.category,
+            page:
+              response.totalPages === 0
+                ? 1
+                : Math.min(response.totalPages, response.page + 1),
+            q: params.q,
+          });
+          nextLink.classList.toggle("is-disabled", isLastPage);
+          if (isLastPage) {
+            nextLink.setAttribute("aria-disabled", "true");
+          } else {
+            nextLink.removeAttribute("aria-disabled");
+          }
+        }
+      };
+
+      const updateFilterState = (params: DirectoryParams) => {
+        filters.forEach((filter) => {
+          if (!(filter instanceof HTMLAnchorElement)) {
+            return;
+          }
+
+          const filterUrl = new URL(filter.href, window.location.origin);
+          const filterCategory = filterUrl.searchParams.get("category") ?? "";
+          const isActive =
+            (params.category ?? "") === filterCategory ||
+            (!params.category && !filterCategory);
+
+          filter.classList.toggle("is-active", isActive);
+
+          if (isActive) {
+            filter.setAttribute("aria-current", "page");
+          } else {
+            filter.removeAttribute("aria-current");
+          }
+        });
+      };
+
+      const updateHiddenCategoryInput = (category?: string) => {
+        let hiddenInput = searchForm.querySelector<HTMLInputElement>(
+          'input[name="category"]',
+        );
+
+        if (!hiddenInput && category) {
+          hiddenInput = document.createElement("input");
+          hiddenInput.type = "hidden";
+          hiddenInput.name = "category";
+          searchForm.append(hiddenInput);
+        }
+
+        if (hiddenInput) {
+          if (category) {
+            hiddenInput.value = category;
+          } else {
+            hiddenInput.remove();
+          }
+        }
+      };
+
+      const applyResponse = (
+        params: DirectoryParams,
+        response: DirectoryResponse,
+        historyMode: HistoryMode,
+      ) => {
+        const nextUrl = buildDirectoryHref(baseHref, {
+          category: params.category,
+          page: params.page,
+          q: params.q,
+        });
+
+        searchInput.value = params.q ?? "";
+        summary.textContent = buildSummary(response.totalItems, params.q ?? "");
+        updated.textContent = formatLocaleDate(locale, response.generatedAt, {
+          dateStyle: "medium",
+        });
+        updateHiddenCategoryInput(params.category);
+        updateFilterState(params);
+
+        if (response.items.length === 0) {
+          grid.innerHTML = "";
+          pagination.hidden = true;
+          setState("empty");
+        } else {
+          renderGrid(response.items);
+          updatePagination(params, response);
+          setState("results");
+        }
+
+        if (historyMode === "push" && activeUrl !== nextUrl) {
+          window.history.pushState({}, "", nextUrl);
+        }
+
+        if (historyMode === "replace" && activeUrl !== nextUrl) {
+          window.history.replaceState({}, "", nextUrl);
+        }
+
+        activeUrl = nextUrl;
+        lastParams = params;
+      };
+
+      const fetchView = async (
+        params: DirectoryParams,
+        historyMode: HistoryMode = "push",
+      ) => {
+        setState("loading");
+
+        try {
+          const response = await client.getTools({
+            category: params.category,
+            limit: pageSize,
+            page: params.page,
+            q: params.q,
+          });
+          applyResponse(params, response, historyMode);
+        } catch {
+          setState("error");
+        }
+      };
+
+      searchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void fetchView({
+          category: lastParams.category,
+          page: 1,
+          q: searchInput.value.trim(),
+        });
+      });
+
+      filters.forEach((filter) => {
+        filter.addEventListener("click", (event) => {
+          if (!(event.currentTarget instanceof HTMLAnchorElement)) {
+            return;
+          }
+
+          event.preventDefault();
+          const nextParams = readParamsFromUrl(event.currentTarget.href);
+          void fetchView({
+            category: nextParams.category,
+            page: 1,
+            q: nextParams.q,
+          });
+        });
+      });
+
+      pagination.addEventListener("click", (event) => {
+        const target =
+          event.target instanceof HTMLElement ? event.target.closest("a") : null;
+
+        if (!(target instanceof HTMLAnchorElement)) {
+          return;
+        }
+
+        if (target.getAttribute("aria-disabled") === "true") {
+          event.preventDefault();
+          return;
+        }
+
+        event.preventDefault();
+        void fetchView(readParamsFromUrl(target.href));
+      });
+
+      retryButton?.addEventListener("click", () => {
+        void fetchView(lastParams, "replace");
+      });
+
+      window.addEventListener("popstate", () => {
+        void fetchView(readParamsFromUrl(window.location.href), "replace");
+      });
+    }
+  }
+</script>

@@ -63,6 +63,7 @@ Worker 不負責大型檔案轉換、AI inference、檔案儲存或 TURN relay�
 Query：
 
 - locale：`zh-Hant` 或 `en`。
+- q：選填；提供目錄頁搜尋時使用，仍由 server 排序與分頁。
 - category：選填，固定 category ID。
 - status：預設只回傳 available／可曝光 beta。
 - featured：選填 boolean。
@@ -84,7 +85,7 @@ Response metadata：
 
 ## GET /api/search
 
-用途：Command Search 與工具目錄搜尋。
+用途：Command Search 的快速搜尋。
 
 Query：
 

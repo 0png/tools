@@ -1,0 +1,409 @@
+---
+import { getJsonFormatterContent } from "@/lib/json-formatter-content";
+import { MAX_JSON_INPUT_CHARACTERS } from "@/lib/json-formatter";
+import type { Locale } from "@/i18n/site";
+
+interface Props {
+  id?: string;
+  locale: Locale;
+}
+
+const { id: providedId, locale } = Astro.props;
+const id = providedId ?? `json-formatter-${locale}`;
+const outputId = `${id}-output`;
+const copy = getJsonFormatterContent(locale);
+const formatterConfig = {
+  copy,
+  id,
+  maxCharacters: MAX_JSON_INPUT_CHARACTERS,
+};
+const ui = locale === "zh-TW"
+  ? {
+      count: "0 字元",
+      inputPane: "輸入",
+      local: "只在本機處理 · 不上傳",
+      outputPane: "輸出",
+      workspace: "JSON 工作區",
+    }
+  : {
+      count: "0 characters",
+      inputPane: "Input",
+      local: "Local processing · No upload",
+      outputPane: "Output",
+      workspace: "JSON workspace",
+    };
+---
+
+<div
+  class="json-formatter"
+  data-json-workspace
+  data-config={JSON.stringify(formatterConfig)}
+>
+  <div class="json-formatter__topbar">
+    <div class="json-formatter__identity">
+      <span class="json-formatter__local-dot" aria-hidden="true"></span>
+      <div>
+        <p class="json-formatter__workspace-title">{ui.workspace}</p>
+        <p class="json-formatter__local-label">{ui.local}</p>
+      </div>
+    </div>
+    <button class="button button--ghost button--small" type="button" data-json-clear>
+      {copy.actions.clear}
+    </button>
+  </div>
+
+  <div class="json-formatter__panes">
+    <section class="json-formatter__pane" aria-labelledby={`${id}-input-label`}>
+      <div class="json-formatter__pane-header">
+        <div>
+          <p class="status-panel__label">{ui.inputPane}</p>
+          <label id={`${id}-input-label`} for={id}>{copy.input.label}</label>
+        </div>
+        <span class="json-formatter__count" data-json-input-count>{ui.count}</span>
+      </div>
+
+      <textarea
+        id={id}
+        class="json-formatter__editor"
+        placeholder={copy.input.placeholder}
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        aria-describedby={`${id}-helper ${id}-error`}
+        data-json-input
+      ></textarea>
+
+      <div class="json-formatter__pane-footer json-formatter__pane-footer--input">
+        <div class="json-formatter__input-message">
+          <p id={`${id}-helper`} class="form-field__helper" data-json-helper>
+            {copy.input.helper}
+          </p>
+          <p id={`${id}-error`} class="form-field__error" data-json-error hidden></p>
+        </div>
+
+        <div class="json-formatter__actions" aria-label={copy.input.label}>
+          <button class="button button--primary button--medium" type="button" data-json-action="format">
+            {copy.actions.format}
+          </button>
+          <button class="button button--secondary button--medium" type="button" data-json-action="minify">
+            {copy.actions.minify}
+          </button>
+          <button class="button button--ghost button--medium" type="button" data-json-action="validate">
+            {copy.actions.validate}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="json-formatter__pane json-formatter__pane--output" aria-labelledby={`${id}-output-label`}>
+      <div class="json-formatter__pane-header">
+        <div>
+          <p class="status-panel__label">{ui.outputPane}</p>
+          <h2 id={`${id}-output-label`}>{copy.result.label}</h2>
+        </div>
+        <button
+          class="button button--secondary button--small"
+          type="button"
+          data-json-copy
+          disabled
+        >
+          {copy.actions.copy}
+        </button>
+      </div>
+
+      <div class="json-formatter__output-shell">
+        <div class="json-formatter__empty" data-json-empty-state>
+          <p class="json-formatter__empty-title">{copy.result.emptyTitle}</p>
+          <p class="card__copy">{copy.result.emptyBody}</p>
+        </div>
+
+        <textarea
+          id={outputId}
+          class="json-formatter__editor json-formatter__output"
+          readonly
+          spellcheck="false"
+          aria-label={copy.result.label}
+          data-json-output
+          hidden
+        ></textarea>
+
+        <div
+          class="json-formatter__error-toast toast toast--danger"
+          role="alert"
+          data-json-error-toast
+          hidden
+        >
+          <div>
+            <p class="toast__title" data-json-error-title>{copy.errors.invalidJson}</p>
+            <p class="toast__body" data-json-error-body></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="json-formatter__pane-footer json-formatter__status">
+        <div>
+          <h3 class="json-formatter__status-title" data-json-status-title>
+            {copy.messages.idleTitle}
+          </h3>
+          <p class="json-formatter__status-body" data-json-status-body>
+            {copy.messages.idleBody}
+          </p>
+        </div>
+        <div class="json-formatter__summary" data-json-summary hidden></div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-json-announcement></p>
+    </section>
+  </div>
+</div>
+
+<script>
+  import {
+    runJsonFormatter,
+    type JsonFormatterAction,
+    type JsonFormatterSuccess,
+  } from "@/lib/json-formatter";
+
+  const formatterRoot = document.querySelector("[data-json-workspace]");
+
+  if (formatterRoot instanceof HTMLElement && formatterRoot.dataset.bound !== "true") {
+    formatterRoot.dataset.bound = "true";
+
+    try {
+      const configRaw = formatterRoot.dataset.config ?? "{}";
+      const config = JSON.parse(configRaw);
+      const copy = config.copy;
+      const maxCharacters = Number(config.maxCharacters);
+      const input = formatterRoot.querySelector("[data-json-input]");
+      const inputCount = formatterRoot.querySelector("[data-json-input-count]");
+      const helper = formatterRoot.querySelector("[data-json-helper]");
+      const errorText = formatterRoot.querySelector("[data-json-error]");
+      const clearButton = formatterRoot.querySelector("[data-json-clear]");
+      const output = formatterRoot.querySelector("[data-json-output]");
+      const copyButton = formatterRoot.querySelector("[data-json-copy]");
+      const summary = formatterRoot.querySelector("[data-json-summary]");
+      const emptyState = formatterRoot.querySelector("[data-json-empty-state]");
+      const statusTitle = formatterRoot.querySelector("[data-json-status-title]");
+      const statusBody = formatterRoot.querySelector("[data-json-status-body]");
+      const errorToast = formatterRoot.querySelector("[data-json-error-toast]");
+      const errorTitle = formatterRoot.querySelector("[data-json-error-title]");
+      const errorBody = formatterRoot.querySelector("[data-json-error-body]");
+      const announcement = formatterRoot.querySelector("[data-json-announcement]");
+
+      if (
+        input instanceof HTMLTextAreaElement &&
+        inputCount instanceof HTMLElement &&
+        helper instanceof HTMLElement &&
+        errorText instanceof HTMLElement &&
+        output instanceof HTMLTextAreaElement &&
+        copyButton instanceof HTMLButtonElement &&
+        clearButton instanceof HTMLButtonElement &&
+        summary instanceof HTMLElement &&
+        emptyState instanceof HTMLElement &&
+        statusTitle instanceof HTMLElement &&
+        statusBody instanceof HTMLElement &&
+        errorToast instanceof HTMLElement &&
+        errorTitle instanceof HTMLElement &&
+        errorBody instanceof HTMLElement &&
+        announcement instanceof HTMLElement
+      ) {
+        const actionButtons = Array.from(
+          formatterRoot.querySelectorAll("[data-json-action]"),
+        ).filter((button): button is HTMLButtonElement => button instanceof HTMLButtonElement);
+        let lastOutput = "";
+
+        const interpolate = (
+          template: string,
+          values: Record<string, string | number>,
+        ) => Object.entries(values).reduce(
+          (result, [key, value]) => result.replace(`{${key}}`, String(value)),
+          template,
+        );
+
+        const setAnnouncement = (value: string) => {
+          announcement.textContent = value;
+        };
+
+        const setStatus = (title: string, body: string) => {
+          statusTitle.textContent = title;
+          statusBody.textContent = body;
+          setAnnouncement(title);
+        };
+
+        const updateInputCount = () => {
+          inputCount.textContent = interpolate(copy.summary.characters, {
+            count: input.value.length.toLocaleString(),
+          });
+          inputCount.classList.toggle("is-over-limit", input.value.length > maxCharacters);
+        };
+
+        const hideError = () => {
+          input.removeAttribute("aria-invalid");
+          errorText.hidden = true;
+          errorText.textContent = "";
+          errorToast.hidden = true;
+          errorTitle.textContent = copy.errors.invalidJson;
+          errorBody.textContent = "";
+          helper.hidden = false;
+        };
+
+        const showError = (
+          message: string,
+          locationText: string,
+          excerpt: string,
+          position?: number,
+        ) => {
+          input.setAttribute("aria-invalid", "true");
+          errorText.hidden = false;
+          errorText.textContent = locationText ? `${message} ${locationText}` : message;
+          helper.hidden = true;
+          emptyState.hidden = true;
+          summary.hidden = true;
+          output.hidden = true;
+          output.value = "";
+          copyButton.disabled = true;
+          lastOutput = "";
+          errorToast.hidden = false;
+          errorTitle.textContent = copy.errors.invalidJson;
+          errorBody.textContent = excerpt
+            ? `${locationText ? `${locationText} — ` : ""}${excerpt}`
+            : locationText || message;
+          setStatus(copy.errors.invalidJson, errorText.textContent);
+
+          if (typeof position === "number") {
+            input.focus();
+            input.setSelectionRange(position, Math.min(position + 1, input.value.length));
+          }
+        };
+
+        const renderSummary = (result: JsonFormatterSuccess) => {
+          const rootType = copy.summary.rootTypes[result.summary.rootType];
+          const tokens = [
+            `${copy.summary.rootTypeLabel}: ${rootType}`,
+            interpolate(copy.summary.characters, {
+              count: result.summary.outputCharacters.toLocaleString(),
+            }),
+            interpolate(copy.summary.lines, {
+              count: result.summary.outputLines.toLocaleString(),
+            }),
+          ];
+
+          if (typeof result.summary.rootItemCount === "number") {
+            tokens.push(interpolate(copy.summary.items, {
+              count: result.summary.rootItemCount.toLocaleString(),
+            }));
+          }
+
+          summary.replaceChildren();
+          for (const token of tokens) {
+            const item = document.createElement("span");
+            item.className = "json-formatter__summary-item";
+            item.textContent = token;
+            summary.append(item);
+          }
+          summary.hidden = false;
+        };
+
+        const runAction = (action: JsonFormatterAction) => {
+          hideError();
+          const result = runJsonFormatter(input.value, action);
+
+          if (!result.ok) {
+            const locationText = result.location
+              ? interpolate(copy.errors.lineColumn, {
+                  line: result.location.line,
+                  column: result.location.column,
+                })
+              : "";
+            const message = result.code === "empty-input"
+              ? copy.errors.emptyInput
+              : result.code === "input-too-large"
+                ? copy.errors.largeInput
+                : copy.errors.invalidJson;
+
+            showError(
+              message,
+              locationText,
+              result.location?.excerpt ?? "",
+              result.location?.position,
+            );
+            return;
+          }
+
+          emptyState.hidden = true;
+          output.hidden = false;
+          output.value = result.output;
+          lastOutput = result.output;
+          copyButton.disabled = result.output.length === 0;
+          renderSummary(result);
+
+          if (result.action === "format") {
+            setStatus(copy.messages.formattedTitle, copy.messages.formattedBody);
+          } else if (result.action === "minify") {
+            setStatus(copy.messages.minifiedTitle, copy.messages.minifiedBody);
+          } else {
+            setStatus(copy.messages.validTitle, copy.messages.validBody);
+          }
+        };
+
+        actionButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            const action = button.dataset.jsonAction;
+            if (action === "format" || action === "minify" || action === "validate") {
+              runAction(action);
+            }
+          });
+        });
+
+        input.addEventListener("input", updateInputCount);
+        input.addEventListener("keydown", (event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            event.preventDefault();
+            runAction("format");
+          }
+        });
+
+        clearButton.addEventListener("click", () => {
+          input.value = "";
+          output.value = "";
+          output.hidden = true;
+          emptyState.hidden = false;
+          summary.hidden = true;
+          summary.replaceChildren();
+          copyButton.disabled = true;
+          lastOutput = "";
+          hideError();
+          updateInputCount();
+          setStatus(copy.messages.clearedTitle, copy.messages.clearedBody);
+          input.focus();
+        });
+
+        copyButton.addEventListener("click", async () => {
+          if (!lastOutput) {
+            return;
+          }
+
+          let copied = false;
+          try {
+            await navigator.clipboard.writeText(lastOutput);
+            copied = true;
+          } catch {
+            output.focus();
+            output.select();
+          }
+
+          if (copied) {
+            setStatus(copy.messages.copiedTitle, copy.messages.copiedBody);
+          } else {
+            setStatus(copy.messages.copyUnavailable, copy.messages.idleBody);
+          }
+        });
+
+        updateInputCount();
+      }
+    } catch (error) {
+      console.error("Unable to initialize JSON Formatter.", error);
+    }
+  }
+</script>

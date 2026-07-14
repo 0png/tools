@@ -55,6 +55,7 @@ type ListToolsOptions = {
   limit: number;
   locale: ApiLocale;
   page: number;
+  query?: string;
   sort: ToolListSort;
   status?: PublicToolStatus;
 };
@@ -76,8 +77,7 @@ const SEARCH_NORMALIZE_PATTERN = /[\p{P}\p{S}]+/gu;
 const WHITESPACE_PATTERN = /\s+/g;
 
 export function listTools(options: ListToolsOptions): ToolDirectoryResponse {
-  const filteredTools = getFilteredTools(options);
-  const sortedTools = sortTools(filteredTools, options.locale, options.sort);
+  const sortedTools = getDirectoryTools(options);
   const totalItems = sortedTools.length;
   const totalPages =
     totalItems === 0 ? 0 : Math.ceil(totalItems / options.limit);
@@ -95,6 +95,31 @@ export function listTools(options: ListToolsOptions): ToolDirectoryResponse {
     totalItems,
     totalPages,
   };
+}
+
+function getDirectoryTools(options: ListToolsOptions): readonly ToolMetadata[] {
+  const filteredTools = getFilteredTools(options);
+  const normalizedQuery = normalizeSearchText(options.query ?? "");
+
+  if (!normalizedQuery) {
+    return sortTools(filteredTools, options.locale, options.sort);
+  }
+
+  return filteredTools
+    .map((tool) => ({
+      score: scoreSearchMatch(tool, options.locale, normalizedQuery),
+      tool,
+    }))
+    .filter(
+      (
+        entry,
+      ): entry is {
+        score: number;
+        tool: ToolMetadata;
+      } => entry.score !== null,
+    )
+    .sort((left, right) => compareScoredMatches(left, right, options.locale))
+    .map((entry) => entry.tool);
 }
 
 export function searchTools(options: SearchToolsOptions): ToolSearchResponse {

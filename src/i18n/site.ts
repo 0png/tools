@@ -94,24 +94,94 @@ type SiteDictionary = {
     eyebrow: string;
     title: string;
     lead: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchHint: string;
+    searchHelper: string;
+    searchMeta: string;
     primaryAction: string;
     secondaryAction: string;
-    statusLabel: string;
-    statusTitle: string;
-    statsRuntime: string;
-    statsTheme: string;
-    statsShell: string;
-    statsLocales: string;
-    primitivesEyebrow: string;
-    primitivesTitle: string;
-    primitivesLead: string;
+    promiseLocal: string;
+    promiseNoLogin: string;
+    promiseNoAds: string;
+    flowEyebrow: string;
+    flowTitle: string;
+    flowLead: string;
+    flowBrowser: string;
+    flowWorker: string;
+    flowNoUpload: string;
+    flowResult: string;
+    flowStageLabel: string;
+    flowLocalLabel: string;
+    flowLookupLabel: string;
+    flowBoundaryLabel: string;
+    flowInputLabel: string;
+    flowOutputLabel: string;
+    featuredEyebrow: string;
+    featuredTitle: string;
+    featuredLead: string;
+    featuredAction: string;
+    trustEyebrow: string;
+    trustTitle: string;
+    trustLead: string;
+    trustPrimaryTitle: string;
+    trustPrimaryBody: string;
+    trustWorkerTitle: string;
+    trustWorkerBody: string;
+    trustExceptionsTitle: string;
+    trustExceptionsBody: string;
+    trustDocs: string;
+  };
+  commandSearch: {
+    browseAll: string;
+    clearQuery: string;
+    close: string;
+    emptyAction: string;
+    emptyBody: string;
+    emptyTitle: string;
+    errorBody: string;
+    errorRetry: string;
+    errorTitle: string;
+    helper: string;
+    inputLabel: string;
+    loading: string;
+    requestTool: string;
+    resultsLabel: string;
+    resultsSummary: string;
+    shortcut: string;
+    startBody: string;
+    startTitle: string;
+    title: string;
   };
   tools: {
     eyebrow: string;
     title: string;
     lead: string;
-    statsLabel: string;
-    statsUpdated: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchButton: string;
+    allCategories: string;
+    filtersLabel: string;
+    resultSummary: string;
+    resultSummaryQuery: string;
+    emptyTitle: string;
+    emptyBody: string;
+    emptyAction: string;
+    loadingTitle: string;
+    loadingBody: string;
+    errorTitle: string;
+    errorBody: string;
+    errorRetry: string;
+    previousPage: string;
+    nextPage: string;
+    pageLabel: string;
+    noUpload: string;
+    localProcessing: string;
+    p2pProcessing: string;
+    assistedProcessing: string;
+    statusAvailable: string;
+    statusBeta: string;
+    updatedLabel: string;
   };
   primitiveShowcase: {
     fieldLabel: string;
@@ -242,29 +312,113 @@ export const siteCopy: Record<Locale, SiteDictionary> = {
     },
     home: {
       eyebrow: "Private tools, without the nonsense.",
-      title: "Useful tools that stay in your browser and stay out of your way.",
-      lead: "Phase 1 locks down locale routing, metadata, base layout, and reusable controls before Worker-backed search and real tool workspaces land.",
+      title: "Find the tool fast, keep the work local, and get out again.",
+      lead: "Search-first access for browser tools that finish the job without uploads, logins, or fake product theater.",
+      searchLabel: "Search tools",
+      searchPlaceholder: "JSON formatter, Base64, color converter...",
+      searchHint: "Ctrl + K",
+      searchHelper:
+        "Type a tool name now, or jump into the full directory with your current query intact.",
+      searchMeta: "Core promises",
       primaryAction: "Browse tools",
-      secondaryAction: "Same page in Chinese",
-      statusLabel: "Phase 1 foundation",
-      statusTitle:
-        "Locale-aware shell, semantic controls, and privacy-first defaults are now part of the base system.",
-      statsRuntime: "Astro 6 + Cloudflare",
-      statsTheme: "Light / Dark / System",
-      statsShell: "1280 / 1216 / 720",
-      statsLocales: "2 supported locales",
-      primitivesEyebrow: "Base primitives",
-      primitivesTitle:
-        "Controls that stay readable, focusable, and stable under translation.",
-      primitivesLead:
-        "Buttons, fields, cards, dialog, toast, and skeleton all share the same token system so later tool pages can compose them without re-inventing interaction states.",
+      secondaryAction:
+        "Start with one search field. The rest of the homepage can wait below the fold.",
+      promiseLocal: "Local first",
+      promiseNoLogin: "No login",
+      promiseNoAds: "No ads",
+      flowEyebrow: "Workbench view",
+      flowTitle: "Browser does the heavy work. Worker only coordinates lookup.",
+      flowLead:
+        "The first screen shows the rule up front: discover with the Worker, process in the browser, keep uploads out of the critical path.",
+      flowBrowser: "Browser workspace",
+      flowWorker: "Worker search index",
+      flowNoUpload: "No file upload in this flow",
+      flowResult: "Result back on device",
+      flowStageLabel: "Local data path",
+      flowLocalLabel: "On device",
+      flowLookupLabel: "Lookup only",
+      flowBoundaryLabel: "Local boundary",
+      flowInputLabel: "Input",
+      flowOutputLabel: "Output",
+      featuredEyebrow: "Featured tools",
+      featuredTitle:
+        "A fixed bento layout for the tools most people need first.",
+      featuredLead:
+        "The homepage uses a stable 8+4 then 4+4+4 rhythm so cards scan quickly instead of reshuffling into marketing noise.",
+      featuredAction: "Browse the full directory",
+      trustEyebrow: "Trust and boundaries",
+      trustTitle: "Local processing is the default, not a blanket claim.",
+      trustLead:
+        "The browser handles the actual content work. Worker endpoints stay limited to discovery, anonymous counts, request proxying, and WebRTC signaling.",
+      trustPrimaryTitle: "Browser handles content",
+      trustPrimaryBody:
+        "Formatting, conversion, previews, and downloads stay in your browser whenever the tool is marked local.",
+      trustWorkerTitle: "Worker coordinates metadata",
+      trustWorkerBody:
+        "Directory search, localized metadata, request validation, and coarse usage counts go through the Worker without becoming a file-processing fallback.",
+      trustExceptionsTitle: "Clear exceptions",
+      trustExceptionsBody:
+        "Tool requests may reach Discord through a Worker proxy, usage counts are anonymous, and future P2P flows only use signaling metadata.",
+      trustDocs: "Read local processing notes",
+    },
+    commandSearch: {
+      browseAll: "Browse all results",
+      clearQuery: "Clear search",
+      close: "Close command search",
+      emptyAction:
+        "Try another keyword, or request the tool you expected to find.",
+      emptyBody:
+        "Search matches names, tags, categories, and descriptions. No static client fallback is used.",
+      emptyTitle: "No matching tools yet.",
+      errorBody:
+        "The Worker search request failed. You can retry or open the full directory instead.",
+      errorRetry: "Retry search",
+      errorTitle: "Search is temporarily unavailable.",
+      helper:
+        "Use arrow keys to move, Enter to open, and Escape to close the panel.",
+      inputLabel: "Search tools",
+      loading: "Searching tools…",
+      requestTool: "Request a tool",
+      resultsLabel: "Search results",
+      resultsSummary: "{count} results",
+      shortcut: "Ctrl + K",
+      startBody:
+        "Type at least two characters to ask the Worker for up to eight matching tools.",
+      startTitle: "Search the directory from anywhere.",
+      title: "Command Search",
     },
     tools: {
-      eyebrow: "Directory scaffold",
-      title: "Tools directory foundation",
-      lead: "This route now uses the shared locale helpers, metadata, and primitives that later API-backed search and category filters will build on.",
-      statsLabel: "Updated",
-      statsUpdated: "June 21, 2026",
+      eyebrow: "Tool directory",
+      title: "Find a tool without hunting through filler.",
+      lead: "Search the Worker-backed directory, narrow by category, and keep shareable URLs for the exact state you are looking at.",
+      searchLabel: "Search the directory",
+      searchPlaceholder: "Search names, categories, and tags",
+      searchButton: "Search tools",
+      allCategories: "All categories",
+      filtersLabel: "Filter by category",
+      resultSummary: "{count} tools",
+      resultSummaryQuery: "{count} matches for “{query}”",
+      emptyTitle: "No tools matched this view.",
+      emptyBody:
+        "Try a broader keyword or switch back to all categories. The directory does not fall back to static client-side search.",
+      emptyAction: "Clear filters",
+      loadingTitle: "Refreshing results…",
+      loadingBody:
+        "The directory is asking the Worker for the latest filtered list.",
+      errorTitle: "Directory results are temporarily unavailable.",
+      errorBody:
+        "The Worker request failed. You can retry this view or reload the page without losing the URL state.",
+      errorRetry: "Retry",
+      previousPage: "Previous",
+      nextPage: "Next",
+      pageLabel: "Page {page} of {total}",
+      noUpload: "No upload",
+      localProcessing: "Local processing",
+      p2pProcessing: "Direct P2P",
+      assistedProcessing: "Server-assisted",
+      statusAvailable: "Available",
+      statusBeta: "Beta",
+      updatedLabel: "Updated",
     },
     primitiveShowcase: {
       fieldLabel: "Tool name",
@@ -382,28 +536,105 @@ export const siteCopy: Record<Locale, SiteDictionary> = {
     },
     home: {
       eyebrow: "實用工具，不搞多餘的。",
-      title: "工具留在你的瀏覽器裡，介面也不來妨礙你做事。",
-      lead: "Phase 1 先把 locale 路由、metadata、Base Layout 與可重用控制元件打穩，再往上接 Worker 搜尋與真正的工具工作區。",
+      title: "先找到工具，工作留在本機，做完就離開。",
+      lead: "首頁先把搜尋放到最前面，讓你用瀏覽器工具完成工作，不被上傳、登入或多餘包裝打斷。",
+      searchLabel: "搜尋工具",
+      searchPlaceholder: "搜尋 JSON formatter、Base64、color converter…",
+      searchHint: "Ctrl + K",
+      searchHelper: "現在就輸入工具名稱，或帶著目前查詢直接進完整目錄。",
+      searchMeta: "核心承諾",
       primaryAction: "瀏覽工具",
-      secondaryAction: "切到英文同頁",
-      statusLabel: "Phase 1 基礎層",
-      statusTitle:
-        "現在 Base system 已內建語系感知 shell、語意化控制元件與隱私優先預設。",
-      statsRuntime: "Astro 6 + Cloudflare",
-      statsTheme: "亮色 / 暗色 / 系統",
-      statsShell: "1280 / 1216 / 720",
-      statsLocales: "支援 2 種語系",
-      primitivesEyebrow: "基礎元件",
-      primitivesTitle: "在翻譯後仍然可讀、可聚焦、版面穩定的控制元件。",
-      primitivesLead:
-        "Button、Field、Card、Dialog、Toast 與 Skeleton 現在共用同一套 token，後續工具頁可以直接組裝，不必各自重造互動狀態。",
+      secondaryAction: "首屏只保留一個主要焦點，其餘內容在下方接續展開。",
+      promiseLocal: "本地優先",
+      promiseNoLogin: "不用登入",
+      promiseNoAds: "沒有廣告",
+      flowEyebrow: "工作台視角",
+      flowTitle: "Browser 做重處理，Worker 只負責協調搜尋。",
+      flowLead:
+        "第一屏先把規則說清楚：用 Worker 找工具、在瀏覽器完成處理，核心流程不把檔案上傳出去。",
+      flowBrowser: "瀏覽器工作區",
+      flowWorker: "Worker 搜尋索引",
+      flowNoUpload: "這條流程不含檔案上傳",
+      flowResult: "結果留在裝置上",
+      flowStageLabel: "本機資料路徑",
+      flowLocalLabel: "裝置內",
+      flowLookupLabel: "僅查詢",
+      flowBoundaryLabel: "本機邊界",
+      flowInputLabel: "輸入",
+      flowOutputLabel: "輸出",
+      featuredEyebrow: "精選工具",
+      featuredTitle: "用固定 bento 節奏，先把最常用的工具放在前面。",
+      featuredLead:
+        "首頁精選區固定採 8+4 再接 4+4+4 的版型，讓掃描順序穩定，不把工具卡做成行銷拼貼。",
+      featuredAction: "瀏覽完整目錄",
+      trustEyebrow: "信任與邊界",
+      trustTitle: "本地處理是預設，不是拿來含糊帶過的口號。",
+      trustLead:
+        "真正的內容處理由瀏覽器負責。Worker 只保留在工具發現、匿名計數、需求代理與 WebRTC signaling 這些協調用途。",
+      trustPrimaryTitle: "瀏覽器處理內容",
+      trustPrimaryBody:
+        "只要工具標示為本地處理，格式化、轉換、預覽與下載都會留在你的瀏覽器裡完成。",
+      trustWorkerTitle: "Worker 協調 metadata",
+      trustWorkerBody:
+        "工具目錄搜尋、多語 metadata、需求驗證與粗粒度使用計數會經過 Worker，但不會把它變成檔案處理備援。",
+      trustExceptionsTitle: "例外要講清楚",
+      trustExceptionsBody:
+        "工具需求可能經由 Worker proxy 送到 Discord、使用計數維持匿名，未來 P2P 流程也只交換 signaling metadata。",
+      trustDocs: "閱讀本地處理說明",
+    },
+    commandSearch: {
+      browseAll: "看完整結果",
+      clearQuery: "清除搜尋",
+      close: "關閉 Command Search",
+      emptyAction: "換個關鍵字，或直接提出你原本預期會有的工具。",
+      emptyBody: "搜尋會比對名稱、標籤、分類與描述，不會偷偷退回前端靜態資料。",
+      emptyTitle: "目前沒有符合的工具。",
+      errorBody:
+        "Worker 搜尋請求暫時失敗。你可以重試，或直接打開完整工具目錄。",
+      errorRetry: "重新搜尋",
+      errorTitle: "搜尋暫時不可用。",
+      helper: "使用上下鍵移動、Enter 開啟，Esc 關閉面板。",
+      inputLabel: "搜尋工具",
+      loading: "正在搜尋工具…",
+      requestTool: "提出工具需求",
+      resultsLabel: "搜尋結果",
+      resultsSummary: "共 {count} 筆結果",
+      shortcut: "Ctrl + K",
+      startBody: "至少輸入兩個字元後，Worker 會回傳最多 8 筆相符工具。",
+      startTitle: "在任何頁面都能直接搜尋目錄。",
+      title: "Command Search",
     },
     tools: {
-      eyebrow: "目錄骨架",
-      title: "工具目錄基礎頁",
-      lead: "這條路由現在已接上共用 locale helper、metadata 與 primitives，之後 Phase 2 再往上疊 API 驅動的搜尋與分類篩選。",
-      statsLabel: "更新於",
-      statsUpdated: "2026 年 6 月 21 日",
+      eyebrow: "工具目錄",
+      title: "不要先逛行銷頁，直接找到要用的工具。",
+      lead: "用 Worker 支援的工具目錄搜尋、分類與分頁，並保留可分享、可返回的 URL 狀態。",
+      searchLabel: "搜尋工具目錄",
+      searchPlaceholder: "搜尋名稱、分類與標籤",
+      searchButton: "搜尋工具",
+      allCategories: "全部分類",
+      filtersLabel: "依分類篩選",
+      resultSummary: "共 {count} 個工具",
+      resultSummaryQuery: "「{query}」共有 {count} 筆結果",
+      emptyTitle: "這個條件下目前沒有工具。",
+      emptyBody:
+        "你可以改用更寬鬆的關鍵字，或切回全部分類。這裡不會偷偷退回前端靜態搜尋。",
+      emptyAction: "清除篩選",
+      loadingTitle: "正在更新結果…",
+      loadingBody: "工具目錄正在向 Worker 取得最新的篩選結果。",
+      errorTitle: "工具目錄暫時不可用。",
+      errorBody:
+        "Worker 請求失敗了。你可以重試目前這個視圖，或重新整理頁面而不丟失 URL 狀態。",
+      errorRetry: "重試",
+      previousPage: "上一頁",
+      nextPage: "下一頁",
+      pageLabel: "第 {page} / {total} 頁",
+      noUpload: "不上傳",
+      localProcessing: "本地處理",
+      p2pProcessing: "直接 P2P",
+      assistedProcessing: "伺服器輔助",
+      statusAvailable: "可用",
+      statusBeta: "測試中",
+      updatedLabel: "更新於",
     },
     primitiveShowcase: {
       fieldLabel: "工具名稱",

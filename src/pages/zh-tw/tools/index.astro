@@ -1,39 +1,12 @@
 ---
-import Badge from "@/components/Badge.astro";
-import Card from "@/components/Card.astro";
-import PrimitiveShowcase from "@/components/PrimitiveShowcase.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { formatLocaleDate, getCopy } from "@/i18n/site";
+import ToolDirectory from "@/components/ToolDirectory.astro";
+import { getCopy } from "@/i18n/site";
 
 const locale = "zh-TW";
 const copy = getCopy(locale);
 ---
 
 <BaseLayout locale={locale} title="工具 | 0png / tools" description={copy.tools.lead}>
-  <section class="section-block">
-    <div class="content-shell page-stack">
-      <div class="section-intro">
-        <p class="eyebrow">{copy.tools.eyebrow}</p>
-        <h1 class="page-title">{copy.tools.title}</h1>
-        <p class="section-lead">{copy.tools.lead}</p>
-      </div>
-
-      <Card elevated={true}>
-        <Fragment slot="header">
-          <div class="card__eyebrow-row">
-            <Badge tone="accent">Worker API 優先</Badge>
-            <Badge tone="success">語系感知 metadata</Badge>
-          </div>
-        </Fragment>
-        <div class="directory-metadata">
-          <p class="status-panel__label">{copy.tools.statsLabel}</p>
-          <p class="directory-metadata__value">
-            {formatLocaleDate(locale, "2026-06-21T00:00:00.000Z", { dateStyle: "long" })}
-          </p>
-        </div>
-      </Card>
-
-      <PrimitiveShowcase locale={locale} />
-    </div>
-  </section>
+  <ToolDirectory locale={locale} url={Astro.url} copy={copy.tools} />
 </BaseLayout>

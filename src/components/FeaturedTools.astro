@@ -1,0 +1,119 @@
+---
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { getFeaturedColumnSpan } from "@/lib/featured-tools";
+import { listTools, type ToolListItem } from "@/lib/tools/catalog";
+import {
+  formatLocaleDate,
+  getApiLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/site";
+
+interface Props {
+  copy: {
+    featuredAction: string;
+    featuredEyebrow: string;
+    featuredLead: string;
+    featuredTitle: string;
+  };
+  locale: Locale;
+}
+
+const { copy, locale } = Astro.props;
+
+const featuredResponse = listTools({
+  featured: true,
+  limit: 6,
+  locale: getApiLocale(locale),
+  page: 1,
+  sort: "sortOrder",
+});
+
+const toolsHref = localizePath("/tools/", locale);
+
+function getProcessingLabel(tool: ToolListItem) {
+  if (tool.processing === "local") {
+    return locale === "en" ? "Local processing" : "本地處理";
+  }
+
+  if (tool.processing === "p2p") {
+    return locale === "en" ? "Direct P2P" : "直接 P2P";
+  }
+
+  return locale === "en" ? "Server-assisted" : "伺服器輔助";
+}
+
+function getStatusLabel(tool: ToolListItem) {
+  if (tool.noUpload) {
+    return locale === "en" ? "No upload" : "不上傳";
+  }
+
+  if (tool.status === "beta") {
+    return locale === "en" ? "Beta" : "測試中";
+  }
+
+  return locale === "en" ? "Ready" : "可用";
+}
+---
+
+<section class="section-block">
+  <div class="content-shell page-stack">
+    <div class="section-intro section-intro--split">
+      <div>
+        <p class="eyebrow">{copy.featuredEyebrow}</p>
+        <h2>{copy.featuredTitle}</h2>
+        <p class="section-lead">{copy.featuredLead}</p>
+      </div>
+      <div class="section-intro__actions">
+        <Button href={toolsHref} variant="secondary" endIcon="arrow-up-right">
+          {copy.featuredAction}
+        </Button>
+      </div>
+    </div>
+
+    <div class="featured-tools-grid">
+      {
+        featuredResponse.items.map((tool, index) => (
+          <a
+            class:list={[
+              "featured-tool-card",
+              getFeaturedColumnSpan(index) === 8 && "featured-tool-card--wide",
+            ]}
+            href={tool.url}
+          >
+            <div class="featured-tool-card__visual" aria-hidden="true">
+              <div class="featured-tool-card__grid"></div>
+              <div class="featured-tool-card__visual-meta">
+                <span>{tool.category.name}</span>
+                <span>{formatLocaleDate(locale, tool.updatedAt)}</span>
+              </div>
+              <div class="featured-tool-card__badge-row">
+                <span class="badge badge--accent">{getProcessingLabel(tool)}</span>
+                <span class="badge badge--muted">{getStatusLabel(tool)}</span>
+              </div>
+            </div>
+
+            <div class="featured-tool-card__body">
+              <div class="featured-tool-card__headline">
+                <p class="featured-tool-card__eyebrow">{tool.category.name}</p>
+                <h3>{tool.name}</h3>
+                <p class="featured-tool-card__copy">{tool.description}</p>
+              </div>
+
+              <div class="featured-tool-card__footer">
+                <div class="featured-tool-card__tags">
+                  {tool.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}
+                </div>
+                <span class="featured-tool-card__link">
+                  <span>{locale === "en" ? "Open tool" : "開啟工具"}</span>
+                  <Icon name="arrow-up-right" size={18} />
+                </span>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

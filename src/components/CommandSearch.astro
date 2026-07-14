@@ -1,0 +1,592 @@
+---
+import Icon from "@/components/Icon.astro";
+import { getCopy, localizePath, type Locale } from "@/i18n/site";
+import { COMMAND_SEARCH_LIMIT } from "@/lib/command-search";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const toolsHref = localizePath("/tools/", locale);
+const requestToolHref = localizePath("/request-a-tool/", locale);
+---
+
+<div
+  class="command-search"
+  data-command-search
+  data-locale={locale}
+  data-tools-href={toolsHref}
+  data-request-href={requestToolHref}
+  data-search-limit={COMMAND_SEARCH_LIMIT}
+  hidden
+>
+  <div class="command-search__backdrop" data-command-search-close></div>
+
+  <section
+    class="command-search__surface"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby={`command-search-title-${locale}`}
+    aria-describedby={`command-search-helper-${locale}`}
+  >
+    <header class="command-search__header">
+      <div class="command-search__title-block">
+        <p class="status-panel__label" id={`command-search-title-${locale}`}>
+          {copy.commandSearch.title}
+        </p>
+        <p class="command-search__helper" id={`command-search-helper-${locale}`}>
+          {copy.commandSearch.helper}
+        </p>
+      </div>
+
+      <button
+        class="icon-button icon-button--secondary"
+        type="button"
+        aria-label={copy.commandSearch.close}
+        title={copy.commandSearch.close}
+        data-command-search-close
+      >
+        <Icon name="x" />
+      </button>
+    </header>
+
+    <div class="command-search__field">
+      <label class="sr-only" for={`command-search-input-${locale}`}>
+        {copy.commandSearch.inputLabel}
+      </label>
+      <div class="command-search__field-shell">
+        <Icon class="command-search__field-icon" name="search" size={18} />
+        <input
+          id={`command-search-input-${locale}`}
+          class="command-search__input"
+          type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls={`command-search-results-${locale}`}
+          aria-expanded="false"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={copy.home.searchPlaceholder}
+          data-command-search-input
+        />
+        <span class="command-search__shortcut" aria-hidden="true">
+          {copy.commandSearch.shortcut}
+        </span>
+      </div>
+    </div>
+
+    <p class="command-search__status-text" aria-live="polite" data-command-search-live>
+      {copy.commandSearch.startTitle}
+    </p>
+
+    <div class="command-search__panel" data-command-search-panel data-state="idle">
+      <div class="command-search__state" data-command-search-state="idle">
+        <h2>{copy.commandSearch.startTitle}</h2>
+        <p>{copy.commandSearch.startBody}</p>
+      </div>
+
+      <div class="command-search__state" data-command-search-state="loading" hidden>
+        <h2>{copy.commandSearch.loading}</h2>
+      </div>
+
+      <div class="command-search__state" data-command-search-state="error" hidden>
+        <h2>{copy.commandSearch.errorTitle}</h2>
+        <p>{copy.commandSearch.errorBody}</p>
+        <button
+          class="button button--secondary button--medium"
+          type="button"
+          data-command-search-retry
+        >
+          {copy.commandSearch.errorRetry}
+        </button>
+      </div>
+
+      <div class="command-search__state" data-command-search-state="empty" hidden>
+        <h2>{copy.commandSearch.emptyTitle}</h2>
+        <p>{copy.commandSearch.emptyBody}</p>
+        <p>{copy.commandSearch.emptyAction}</p>
+        <div class="command-search__empty-actions">
+          <button
+            class="button button--secondary button--medium"
+            type="button"
+            data-command-search-clear
+          >
+            {copy.commandSearch.clearQuery}
+          </button>
+          <a class="button button--ghost button--medium" href={requestToolHref}>
+            {copy.commandSearch.requestTool}
+          </a>
+        </div>
+      </div>
+
+      <div class="command-search__results-shell" data-command-search-state="results" hidden>
+        <div class="command-search__results-head">
+          <p class="status-panel__label">{copy.commandSearch.resultsLabel}</p>
+          <a class="command-search__browse-link" href={toolsHref} data-command-search-browse>
+            {copy.commandSearch.browseAll}
+          </a>
+        </div>
+
+        <ul
+          class="command-search__results"
+          id={`command-search-results-${locale}`}
+          role="listbox"
+          aria-label={copy.commandSearch.resultsLabel}
+          data-command-search-results
+        ></ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { getCopy, localizePath, type Locale } from "@/i18n/site";
+  import {
+    buildCommandSearchHref,
+    getNextCommandSearchIndex,
+    shouldRunCommandSearch,
+  } from "@/lib/command-search";
+  import { createApiClient } from "@/lib/api/client";
+
+  const root = document.querySelector("[data-command-search]");
+
+  if (root instanceof HTMLElement && root.dataset.bound !== "true") {
+    root.dataset.bound = "true";
+
+    const locale = (root.dataset.locale ?? "en") as Locale;
+    const copy = getCopy(locale);
+    const client = createApiClient({ locale });
+    const toolsHref = root.dataset.toolsHref ?? localizePath("/tools/", locale);
+    const requestHref =
+      root.dataset.requestHref ?? localizePath("/request-a-tool/", locale);
+    const searchLimit = Number(root.dataset.searchLimit ?? "8");
+    const dialog = root.querySelector(".command-search__surface");
+    const input = root.querySelector("[data-command-search-input]");
+    const closeButtons = Array.from(
+      root.querySelectorAll("[data-command-search-close]"),
+    );
+    const retryButton = root.querySelector("[data-command-search-retry]");
+    const clearButton = root.querySelector("[data-command-search-clear]");
+    const liveRegion = root.querySelector("[data-command-search-live]");
+    const browseLink = root.querySelector("[data-command-search-browse]");
+    const resultsList = root.querySelector("[data-command-search-results]");
+    const resultsState = root.querySelector(
+      '[data-command-search-state="results"]',
+    );
+    const fieldInputId = input instanceof HTMLInputElement ? input.id : "";
+
+    if (
+      dialog instanceof HTMLElement &&
+      input instanceof HTMLInputElement &&
+      liveRegion instanceof HTMLElement &&
+      browseLink instanceof HTMLAnchorElement &&
+      resultsList instanceof HTMLElement &&
+      resultsState instanceof HTMLElement
+    ) {
+      const commandSearchRoot = root;
+      const commandSearchDialog = dialog;
+      const commandSearchInput = input;
+      const commandSearchLiveRegion = liveRegion;
+      const commandSearchBrowseLink = browseLink;
+      const commandSearchResultsList = resultsList;
+      const commandSearchResultsState = resultsState;
+      const states = {
+        idle: commandSearchRoot.querySelector('[data-command-search-state="idle"]'),
+        loading: commandSearchRoot.querySelector(
+          '[data-command-search-state="loading"]',
+        ),
+        error: commandSearchRoot.querySelector('[data-command-search-state="error"]'),
+        empty: commandSearchRoot.querySelector('[data-command-search-state="empty"]'),
+        results: commandSearchResultsState,
+      } as const;
+
+      let activeIndex = -1;
+      let debounceTimer = 0;
+      let activeQuery = "";
+      let lastFocusedElement: HTMLElement | null = null;
+
+      const focusableSelector =
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+      const setState = (
+        state: "empty" | "error" | "idle" | "loading" | "results",
+        summary?: string,
+      ) => {
+        Object.entries(states).forEach(([key, element]) => {
+          if (!(element instanceof HTMLElement)) {
+            return;
+          }
+
+          element.hidden = key !== state;
+        });
+
+        commandSearchInput.setAttribute(
+          "aria-expanded",
+          String(state === "results"),
+        );
+        if (summary) {
+          commandSearchLiveRegion.textContent = summary;
+        }
+      };
+
+      const updateBrowseLink = (query: string) => {
+        commandSearchBrowseLink.href = buildCommandSearchHref(toolsHref, query);
+      };
+
+      const clearResults = () => {
+        commandSearchResultsList.innerHTML = "";
+        activeIndex = -1;
+        commandSearchInput.removeAttribute("aria-activedescendant");
+      };
+
+      const setActiveResult = (index: number) => {
+        const options = Array.from(
+          commandSearchResultsList.querySelectorAll<HTMLElement>("[role='option']"),
+        );
+        activeIndex = index;
+
+        options.forEach((option, optionIndex) => {
+          const isActive = optionIndex === index;
+          option.dataset.active = String(isActive);
+          option.setAttribute("aria-selected", String(isActive));
+          if (isActive) {
+            commandSearchInput.setAttribute("aria-activedescendant", option.id);
+            option.scrollIntoView({ block: "nearest" });
+          }
+        });
+
+        if (index < 0) {
+          commandSearchInput.removeAttribute("aria-activedescendant");
+        }
+      };
+
+      const renderResults = (
+        items: Array<{
+          category: { id: string; name: string };
+          description: string;
+          name: string;
+          noUpload: boolean;
+          processing: string;
+          status: string;
+          url: string;
+        }>,
+        query: string,
+      ) => {
+        clearResults();
+        updateBrowseLink(query);
+
+        items.forEach((item, index) => {
+          const option = document.createElement("li");
+          const trigger = document.createElement("a");
+          const meta = document.createElement("div");
+          const title = document.createElement("strong");
+          const description = document.createElement("p");
+          const badges = document.createElement("div");
+
+          option.className = "command-search__result";
+          option.id = `${fieldInputId}-result-${index}`;
+          option.setAttribute("role", "option");
+          option.setAttribute("aria-selected", "false");
+          option.dataset.active = "false";
+
+          trigger.className = "command-search__result-link";
+          trigger.href = item.url;
+
+          meta.className = "command-search__result-meta";
+          meta.textContent = item.category.name;
+
+          title.textContent = item.name;
+          description.textContent = item.description;
+
+          badges.className = "command-search__result-badges";
+
+          const processingBadge = document.createElement("span");
+          processingBadge.className = "badge badge--accent";
+          processingBadge.textContent =
+            item.processing === "local"
+              ? locale === "en"
+                ? "Local"
+                : "本地"
+              : item.processing === "p2p"
+                ? "P2P"
+                : locale === "en"
+                  ? "Assisted"
+                  : "協調";
+
+          const uploadBadge = document.createElement("span");
+          uploadBadge.className = "badge badge--muted";
+          uploadBadge.textContent = item.noUpload
+            ? locale === "en"
+              ? "No upload"
+              : "不上傳"
+            : item.status === "beta"
+              ? locale === "en"
+                ? "Beta"
+                : "測試中"
+              : locale === "en"
+                ? "Ready"
+                : "可用";
+
+          badges.append(processingBadge, uploadBadge);
+          trigger.append(meta, title, description, badges);
+          option.append(trigger);
+
+          option.addEventListener("mousemove", () => {
+            setActiveResult(index);
+          });
+
+          option.addEventListener("click", () => {
+            closeDialog();
+          });
+
+          commandSearchResultsList.append(option);
+        });
+
+        setState(
+          "results",
+          copy.commandSearch.resultsSummary.replace(
+            "{count}",
+            String(items.length),
+          ),
+        );
+        setActiveResult(0);
+      };
+
+      const runSearch = async (query: string) => {
+        activeQuery = query;
+        updateBrowseLink(query);
+
+        if (!shouldRunCommandSearch(query)) {
+          clearResults();
+          setState("idle", copy.commandSearch.startTitle);
+          return;
+        }
+
+        setState("loading", copy.commandSearch.loading);
+
+        try {
+          const response = await client.searchTools({
+            limit: searchLimit,
+            q: query,
+          });
+
+          if (activeQuery !== query) {
+            return;
+          }
+
+          if (response.items.length === 0) {
+            clearResults();
+            setState("empty", copy.commandSearch.emptyTitle);
+            return;
+          }
+
+          renderResults(response.items, query);
+        } catch (error) {
+          if (error instanceof DOMException && error.name === "AbortError") {
+            return;
+          }
+
+          setState("error", copy.commandSearch.errorTitle);
+        }
+      };
+
+      const scheduleSearch = (query: string) => {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(() => {
+          void runSearch(query);
+        }, 200);
+      };
+
+      const getFocusableElements = () =>
+        Array.from(
+          commandSearchDialog.querySelectorAll<HTMLElement>(focusableSelector),
+        ).filter((element) => !element.hasAttribute("hidden"));
+
+      function openDialog(query = "", trigger?: HTMLElement) {
+        lastFocusedElement = trigger ?? (document.activeElement as HTMLElement | null);
+        commandSearchRoot.hidden = false;
+        document.body.classList.add("has-command-search");
+        commandSearchInput.value = query;
+        activeQuery = query;
+        updateBrowseLink(query);
+        setState("idle", copy.commandSearch.startTitle);
+        window.requestAnimationFrame(() => {
+          commandSearchInput.focus();
+          commandSearchInput.setSelectionRange(
+            commandSearchInput.value.length,
+            commandSearchInput.value.length,
+          );
+        });
+        scheduleSearch(query);
+      }
+
+      function closeDialog() {
+        commandSearchRoot.hidden = true;
+        document.body.classList.remove("has-command-search");
+        window.clearTimeout(debounceTimer);
+        clearResults();
+        setState("idle", copy.commandSearch.startTitle);
+        lastFocusedElement?.focus();
+      }
+
+      document.addEventListener("click", (event) => {
+        const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+          "[data-command-search-trigger]",
+        );
+
+        if (!trigger) {
+          return;
+        }
+
+        const form = trigger.closest("form[data-command-search-form]");
+        const formInput = form?.querySelector<HTMLInputElement>(
+          "[data-command-search-form-input]",
+        );
+        const query = trigger.dataset.commandSearchQuery ?? formInput?.value ?? "";
+
+        event.preventDefault();
+        openDialog(query, trigger);
+      });
+
+      document.addEventListener("submit", (event) => {
+        const form = event.target;
+        if (
+          !(form instanceof HTMLFormElement) ||
+          !form.matches("[data-command-search-form]")
+        ) {
+          return;
+        }
+
+        const formInput = form.querySelector<HTMLInputElement>(
+          "[data-command-search-form-input]",
+        );
+        const trigger = form.querySelector("button, input, a");
+
+        event.preventDefault();
+        openDialog(
+          formInput?.value ?? "",
+          trigger instanceof HTMLElement ? trigger : undefined,
+        );
+      });
+
+      document.addEventListener("keydown", (event) => {
+        const isShortcut =
+          (event.ctrlKey || event.metaKey) &&
+          event.key.toLowerCase() === "k";
+
+        if (isShortcut) {
+          event.preventDefault();
+          if (commandSearchRoot.hidden) {
+            const activeElement =
+              document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : undefined;
+            openDialog("", activeElement);
+          } else {
+            closeDialog();
+          }
+          return;
+        }
+
+        if (commandSearchRoot.hidden) {
+          return;
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeDialog();
+          return;
+        }
+
+        if (event.key === "Tab") {
+          const focusable = getFocusableElements();
+          const first = focusable[0];
+          const last = focusable.at(-1);
+
+          if (!first || !last) {
+            return;
+          }
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+            return;
+          }
+
+          if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+
+          return;
+        }
+
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          const options = commandSearchResultsList.querySelectorAll<HTMLElement>(
+            "[role='option']",
+          );
+          if (options.length === 0 || commandSearchResultsState.hidden) {
+            return;
+          }
+
+          event.preventDefault();
+          setActiveResult(
+            getNextCommandSearchIndex(
+              activeIndex,
+              options.length,
+              event.key === "ArrowDown" ? "next" : "previous",
+            ),
+          );
+          return;
+        }
+
+        if (
+          event.key === "Enter" &&
+          activeIndex >= 0 &&
+          !commandSearchResultsState.hidden
+        ) {
+          const activeOption = commandSearchResultsList.querySelector<HTMLElement>(
+            `[data-active="true"] a`,
+          );
+          if (activeOption instanceof HTMLAnchorElement) {
+            event.preventDefault();
+            window.location.href = activeOption.href;
+          }
+        }
+      });
+
+      commandSearchInput.addEventListener("input", () => {
+        scheduleSearch(commandSearchInput.value);
+      });
+
+      closeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          closeDialog();
+        });
+      });
+
+      retryButton?.addEventListener("click", () => {
+        void runSearch(commandSearchInput.value);
+      });
+
+      clearButton?.addEventListener("click", () => {
+        commandSearchInput.value = "";
+        commandSearchInput.focus();
+        activeQuery = "";
+        updateBrowseLink("");
+        setState("idle", copy.commandSearch.startTitle);
+        commandSearchLiveRegion.textContent = copy.commandSearch.startTitle;
+      });
+
+      commandSearchRoot
+        .querySelectorAll<HTMLAnchorElement>(`a[href="${requestHref}"]`)
+        .forEach((link) => {
+          link.addEventListener("click", () => {
+            closeDialog();
+          });
+        });
+    }
+  }
+</script>

@@ -1,0 +1,62 @@
+---
+import Badge from "@/components/Badge.astro";
+import Button from "@/components/Button.astro";
+import { localizePath, type Locale } from "@/i18n/site";
+
+interface Props {
+  copy: {
+    trustEyebrow: string;
+    trustTitle: string;
+    trustLead: string;
+    trustPrimaryTitle: string;
+    trustPrimaryBody: string;
+    trustWorkerTitle: string;
+    trustWorkerBody: string;
+    trustExceptionsTitle: string;
+    trustExceptionsBody: string;
+    trustDocs: string;
+  };
+  locale: Locale;
+}
+
+const { copy, locale } = Astro.props;
+const docsHref = localizePath("/docs/local-processing/", locale);
+---
+
+<section class="section-block">
+  <div class="content-shell trust-section">
+    <div class="section-intro section-intro--split">
+      <div>
+        <p class="eyebrow">{copy.trustEyebrow}</p>
+        <h2>{copy.trustTitle}</h2>
+      </div>
+      <p class="section-lead">{copy.trustLead}</p>
+    </div>
+
+    <div class="trust-section__grid">
+      <article class="trust-card">
+        <div class="trust-card__header">
+          <Badge tone="accent">{copy.trustPrimaryTitle}</Badge>
+        </div>
+        <p>{copy.trustPrimaryBody}</p>
+      </article>
+
+      <article class="trust-card">
+        <div class="trust-card__header">
+          <Badge tone="muted">{copy.trustWorkerTitle}</Badge>
+        </div>
+        <p>{copy.trustWorkerBody}</p>
+      </article>
+
+      <article class="trust-card trust-card--wide">
+        <div class="trust-card__header">
+          <Badge tone="warning">{copy.trustExceptionsTitle}</Badge>
+        </div>
+        <p>{copy.trustExceptionsBody}</p>
+        <div class="trust-card__actions">
+          <Button href={docsHref} variant="secondary">{copy.trustDocs}</Button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

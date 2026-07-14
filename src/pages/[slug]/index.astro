@@ -1,0 +1,95 @@
+---
+import ToolPageLayout from "@/layouts/ToolPageLayout.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import JsonFormatterTool from "@/components/JsonFormatterTool.astro";
+import { localizePath } from "@/i18n/site";
+import { getJsonFormatterContent } from "@/lib/json-formatter-content";
+import { getToolPageShellContent } from "@/lib/tool-page-content";
+import { getToolMetadataBySlug } from "@/lib/tools/metadata";
+
+const locale = "en";
+const slug = Astro.params.slug ?? "";
+const tool = getToolMetadataBySlug(slug);
+
+if (!tool) {
+  Astro.response.status = 404;
+}
+
+const content = tool ? getToolPageShellContent(tool, locale) : null;
+const jsonFormatterContent =
+  tool?.id === "json-formatter" ? getJsonFormatterContent(locale) : null;
+---
+
+{
+  tool && content ? (
+    <ToolPageLayout
+      locale={locale}
+      tool={tool}
+      workspaceVariant={jsonFormatterContent ? "unified" : "default"}
+    >
+      <Fragment slot="workspace">
+        {jsonFormatterContent ? (
+          <JsonFormatterTool locale={locale} />
+        ) : (
+          <div class="tool-page-shell__prose">
+            <h2>{content.workspaceTitle}</h2>
+            <p>{content.workspaceBody}</p>
+          </div>
+        )}
+      </Fragment>
+
+      <Fragment slot="result">
+        {!jsonFormatterContent && (
+          <div class="tool-page-shell__prose">
+            <h2>{content.resultTitle}</h2>
+            <p>{content.resultBody}</p>
+          </div>
+        )}
+      </Fragment>
+
+      <Fragment slot="how-it-works">
+        <ol class="tool-page-shell__list tool-page-shell__list--ordered">
+          {(jsonFormatterContent?.howItWorks ?? content.howItWorks).map((item) => <li>{item}</li>)}
+        </ol>
+      </Fragment>
+
+      <Fragment slot="limits">
+        <ul class="tool-page-shell__list">
+          {(jsonFormatterContent?.limits ?? content.limits).map((item) => <li>{item}</li>)}
+        </ul>
+      </Fragment>
+
+      <Fragment slot="faq">
+        <div class="tool-page-shell__faq">
+          {(jsonFormatterContent?.faq ?? content.faq).map((entry) => (
+            <article class="tool-page-shell__faq-item">
+              <h3>{entry.question}</h3>
+              <p>{entry.answer}</p>
+            </article>
+          ))}
+        </div>
+      </Fragment>
+    </ToolPageLayout>
+  ) : (
+    <BaseLayout
+      locale={locale}
+      title="Tool not found | 0png / tools"
+      description="The requested tool route does not exist."
+    >
+      <section class="hero-section">
+        <div class="content-shell stack-sm">
+          <p class="eyebrow">Missing tool</p>
+          <h1 class="page-title">Tool not found</h1>
+          <p class="section-lead">
+            The requested route is not part of the current public tool catalog.
+          </p>
+          <div class="button-row">
+            <a class="button button--primary button--medium" href={localizePath("/tools/", locale)}>
+              Back to tools
+            </a>
+          </div>
+        </div>
+      </section>
+    </BaseLayout>
+  )
+}

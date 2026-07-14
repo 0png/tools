@@ -1,0 +1,156 @@
+---
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { localizePath, type Locale } from "@/i18n/site";
+
+interface Props {
+  copy: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchHint: string;
+    searchHelper: string;
+    searchMeta: string;
+    primaryAction: string;
+    secondaryAction: string;
+    promiseLocal: string;
+    promiseNoLogin: string;
+    promiseNoAds: string;
+    flowEyebrow: string;
+    flowTitle: string;
+    flowLead: string;
+    flowBrowser: string;
+    flowWorker: string;
+    flowNoUpload: string;
+    flowResult: string;
+    flowStageLabel: string;
+    flowLocalLabel: string;
+    flowLookupLabel: string;
+    flowBoundaryLabel: string;
+    flowInputLabel: string;
+    flowOutputLabel: string;
+  };
+  locale: Locale;
+}
+
+const { copy, locale } = Astro.props;
+const toolsHref = localizePath("/tools/", locale);
+---
+
+<section class="home-hero">
+  <div class="wide-shell home-hero__shell">
+    <div class="home-hero__copy">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h1>{copy.title}</h1>
+      <p class="hero-lead">{copy.lead}</p>
+    </div>
+
+    <div class="home-search-panel">
+      <form
+        class="home-search-panel__form"
+        action={toolsHref}
+        method="get"
+        role="search"
+        data-command-search-form
+      >
+        <label class="sr-only" for={`home-search-${locale}`}>{copy.searchLabel}</label>
+        <div class="home-search-panel__field">
+          <Icon name="search" size={20} />
+          <input
+            id={`home-search-${locale}`}
+            class="home-search-panel__input"
+            type="search"
+            name="q"
+            placeholder={copy.searchPlaceholder}
+            enterkeyhint="search"
+            autocomplete="off"
+            spellcheck="false"
+            data-command-search-form-input
+          />
+          <span class="home-search-panel__shortcut" aria-hidden="true">{copy.searchHint}</span>
+        </div>
+        <p class="home-search-panel__helper">{copy.searchHelper}</p>
+        <div class="home-search-panel__actions">
+          <Button size="large" type="submit" startIcon="search">
+            {copy.searchLabel}
+          </Button>
+          <Button href={toolsHref} size="large" variant="secondary">
+            {copy.primaryAction}
+          </Button>
+        </div>
+      </form>
+
+      <div class="home-search-panel__meta" aria-label={copy.searchMeta}>
+        <span class="badge badge--accent">{copy.promiseLocal}</span>
+        <span class="badge badge--muted">{copy.promiseNoLogin}</span>
+        <span class="badge badge--muted">{copy.promiseNoAds}</span>
+      </div>
+    </div>
+
+    <div class="home-workbench">
+      <div class="home-workbench__intro">
+        <p class="status-panel__label">{copy.flowEyebrow}</p>
+        <h2>{copy.flowTitle}</h2>
+        <p class="section-lead">{copy.flowLead}</p>
+      </div>
+
+      <div class="home-workbench__stage" aria-hidden="true">
+        <div class="home-workbench__grid"></div>
+        <div class="home-workbench__stage-header">
+          <span class="home-workbench__stage-title">
+            <span class="home-workbench__status-dot"></span>
+            {copy.flowStageLabel}
+          </span>
+          <span>01 / 03</span>
+        </div>
+
+        <div class="home-workbench__diagram">
+          <div class="home-workbench__node home-workbench__node--browser">
+            <div class="home-workbench__node-meta">
+              <span class="home-workbench__node-label">01</span>
+              <span>{copy.flowInputLabel}</span>
+            </div>
+            <strong>{copy.flowBrowser}</strong>
+          </div>
+
+          <div
+            class="home-workbench__connector home-workbench__connector--local"
+          >
+            <span>{copy.flowLocalLabel}</span>
+          </div>
+
+          <div class="home-workbench__node home-workbench__node--result">
+            <div class="home-workbench__node-meta">
+              <span class="home-workbench__node-label">03</span>
+              <span>{copy.flowOutputLabel}</span>
+            </div>
+            <strong>{copy.flowResult}</strong>
+          </div>
+
+          <div
+            class="home-workbench__connector home-workbench__connector--branch"
+          ></div>
+
+          <div class="home-workbench__node home-workbench__node--worker">
+            <div class="home-workbench__node-meta">
+              <span class="home-workbench__node-label">02</span>
+              <span>{copy.flowLookupLabel}</span>
+            </div>
+            <strong>{copy.flowWorker}</strong>
+          </div>
+        </div>
+
+        <div class="home-workbench__status-rail">
+          <span>{copy.flowBoundaryLabel}</span>
+          <strong>{copy.flowNoUpload}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-hero__footer">
+      <span>{copy.secondaryAction}</span>
+    </div>
+  </div>
+</section>

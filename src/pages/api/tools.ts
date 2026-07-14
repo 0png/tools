@@ -47,6 +47,7 @@ export const GET: APIRoute = async ({ request }) => {
       fieldName: "limit",
       max: TOOL_DIRECTORY_LIMIT_MAX,
     });
+    const query = parseSearchQueryParam(url.searchParams.get("q"));
     const sort = parseSortParam(url.searchParams.get("sort"));
     const status = parsePublicStatusParam(url.searchParams.get("status"));
 
@@ -57,6 +58,7 @@ export const GET: APIRoute = async ({ request }) => {
         limit,
         locale: context.locale,
         page,
+        query,
         sort,
         status,
       }),
@@ -108,4 +110,22 @@ function parsePublicStatusParam(
   }
 
   throw new ApiError("INVALID_QUERY", 400);
+}
+
+function parseSearchQueryParam(value: string | null): string | undefined {
+  if (value === null) {
+    return undefined;
+  }
+
+  const trimmedValue = value.trim();
+
+  if (!trimmedValue) {
+    return undefined;
+  }
+
+  if (trimmedValue.length > 100) {
+    throw new ApiError("INVALID_QUERY", 400);
+  }
+
+  return trimmedValue;
 }

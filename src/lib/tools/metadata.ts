@@ -264,6 +264,10 @@ export function getToolMetadataById(id: string): ToolMetadata | undefined {
   return toolMetadataCatalog.find((tool) => tool.id === id);
 }
 
+export function getToolMetadataBySlug(slug: string): ToolMetadata | undefined {
+  return toolMetadataCatalog.find((tool) => tool.slug === slug);
+}
+
 export function listToolMetadata(
   options: ToolListOptions = {},
 ): readonly ToolMetadata[] {

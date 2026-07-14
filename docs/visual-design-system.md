@@ -128,6 +128,9 @@
 
 不要把 spacing token 當成任意選單；相同類型的內容必須使用固定組合：
 
+- 共用 layout token 分成 `grid gap`（16–24px）、`panel inset`（16–24px）、`section gap`（32–48px）、`hero → workspace`（64–88px）與 `major section gap`（96–128px）；頁面不可各自新增相近的 magic number。
+- 同一頁面的 H1、主要工作區與後續內容必須選定同一個 shell 左緣；Wide shell 與 Content grid 不可在相鄰段落交錯造成 32px 走位。
+
 - Eyebrow → heading：8–12px。
 - Heading → lead：16–24px。
 - Lead → primary action：32–40px。

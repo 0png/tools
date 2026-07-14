@@ -1,60 +1,16 @@
 ---
-import Button from "@/components/Button.astro";
-import PrimitiveShowcase from "@/components/PrimitiveShowcase.astro";
+import HomepageHero from "@/components/HomepageHero.astro";
+import FeaturedTools from "@/components/FeaturedTools.astro";
+import HomepageTrustSection from "@/components/HomepageTrustSection.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { formatLocaleNumber, getCopy } from "@/i18n/site";
+import { getCopy } from "@/i18n/site";
 
 const locale = "zh-TW";
 const copy = getCopy(locale);
 ---
 
 <BaseLayout locale={locale} title="0png / tools" description={copy.meta.siteDescription}>
-  <section class="hero-section">
-    <div class="wide-shell hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">{copy.home.eyebrow}</p>
-        <h1>{copy.home.title}</h1>
-        <p class="hero-lead">{copy.home.lead}</p>
-        <div class="hero-actions">
-          <Button href="/zh-tw/tools/" size="large">{copy.home.primaryAction}</Button>
-          <Button href="/" variant="secondary" size="large">
-            {copy.home.secondaryAction}
-          </Button>
-        </div>
-      </div>
-      <aside class="status-panel" aria-label={copy.home.statusLabel}>
-        <p class="status-panel__label">{copy.home.statusLabel}</p>
-        <p class="status-panel__title">{copy.home.statusTitle}</p>
-        <dl class="status-grid">
-          <div>
-            <dt>Runtime</dt>
-            <dd>{copy.home.statsRuntime}</dd>
-          </div>
-          <div>
-            <dt>Theme</dt>
-            <dd>{copy.home.statsTheme}</dd>
-          </div>
-          <div>
-            <dt>Shell</dt>
-            <dd>{copy.home.statsShell}</dd>
-          </div>
-          <div>
-            <dt>Locales</dt>
-            <dd>{formatLocaleNumber(locale, 2)} · {copy.home.statsLocales}</dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section-block">
-    <div class="content-shell page-stack">
-      <div class="section-intro">
-        <p class="eyebrow">{copy.home.primitivesEyebrow}</p>
-        <h2>{copy.home.primitivesTitle}</h2>
-        <p class="section-lead">{copy.home.primitivesLead}</p>
-      </div>
-      <PrimitiveShowcase locale={locale} />
-    </div>
-  </section>
+  <HomepageHero locale={locale} copy={copy.home} />
+  <FeaturedTools locale={locale} copy={copy.home} />
+  <HomepageTrustSection locale={locale} copy={copy.home} />
 </BaseLayout>

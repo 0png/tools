@@ -18,7 +18,7 @@
 - 中間：Tools、Categories、Docs、Request a Tool。
 - 右側：搜尋快捷鍵、語言切換、主題切換。
 - 高度 64–72px，背景可輕微半透明，但內容捲動時必須保持可讀。
-- 首頁可採浮動面板形式；內頁則使用全寬細底線版本，兩者元件結構相同。
+- 首頁與內頁使用同一套浮動面板骨架；相同 viewport 與 locale 下的 shell 寬度、頂部距離、高度、padding、品牌與控制項 baseline 必須完全一致。內頁只允許調整不影響 geometry 的陰影強度。
 - 浮動版使用 1280px Wide shell，距視窗頂端 16px；內距約 24–32px。
 - 導覽項目間距 28–36px；Logo 與導覽、導覽與右側控制之間使用彈性空區，不平均撐開每一項。
 - Header 下方到首頁 Hero 的距離為 128–200px；工具內頁縮至 72–112px。
@@ -27,6 +27,9 @@
 
 - 左側標誌，右側依序保留搜尋、主題、menu。
 - 語言與完整導覽放入 menu。
+- 當 desktop 導覽與右側控制在中小 viewport 無法保持間距時，提早切換 compact header，不壓縮或重疊文字導覽。
+- Compact theme control 使用單一圖示按鈕循環 System／Light／Dark，按鈕需同步更新 accessible name；完整三段文字控制仍保留在 desktop。
+- 最窄手機可隱藏品牌的 `/ tools` suffix，但 `0png` 主品牌、Search、Theme、Menu 都必須保留。
 - Menu 展開後使用實心 Surface，不用模糊背景承載長文字。
 - Menu 是由 Navbar 觸發的暫時性 overlay／popover；關閉後不保留側欄占位，也不改變主要內容 grid。
 
@@ -101,6 +104,8 @@
 ### 文字工具
 
 - 桌面使用左右分割 input/output；手機改為上下排列。
+- Formatter 類工具使用單一共用 frame、對齊的 pane header、editor 與固定狀態列，不把輸入、操作與輸出拆成互相漂浮的卡片。
+- 主要操作緊鄰輸入區，Copy 固定在輸出 header；成功、錯誤與空狀態不可造成 editor 或 toolbar 位移。
 - Copy、Clear、Swap 等操作使用標準圖示並提供 tooltip。
 - 輸入區保持原始文字，錯誤位置要可定位，不只顯示「格式錯誤」。
 
@@ -192,7 +197,7 @@
 - 本地處理 badge 與限制放在操作附近。
 - 說明內容在工具之後，不要先要求閱讀教學。
 - Related tools 只顯示同類或可自然接續的工具。
-- H1 區使用 Wide shell；工作區使用 1216px Content grid 並與標題左緣對齊。
+- 工具頁 H1、工作區與後續說明統一使用 1216px Content grid，確保標題、操作面板與文章區左緣完全對齊；Navbar 才使用 1280px Wide shell。
 - 桌面可用 8+4 欄：主要工作區 8 欄，privacy／limits 4 欄；手機依序堆疊。
 - 工作區與說明文章之間至少 96px，避免操作介面與 SEO 內容混成一塊。
 

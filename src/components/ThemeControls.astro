@@ -1,31 +1,60 @@
 ---
+import Icon from "@/components/Icon.astro";
 import { themeLabels, themeOptions, themeStorageKey } from "@/lib/theme";
 import type { Locale } from "@/i18n/site";
 
 interface Props {
   locale: Locale;
+  compact?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, compact = false } = Astro.props;
 const labels = themeLabels[locale];
+const themeIcons = {
+  system: "monitor",
+  light: "sun",
+  dark: "moon",
+} as const;
 ---
 
-<fieldset class="theme-toggle" data-theme-controls>
+<fieldset class:list={["theme-toggle", compact && "theme-toggle--compact"]} data-theme-controls>
   <legend class="theme-toggle__legend">{labels.legend}</legend>
-  <div class="theme-toggle__group" role="group" aria-label={labels.legend}>
-    {themeOptions.map((option) => (
+  {
+    compact ? (
       <button
         type="button"
-        class="theme-toggle__button"
-        data-theme-option={option}
-        aria-pressed={option === "system" ? "true" : "false"}
-        aria-label={labels[option]}
-        title={labels[option]}
+        class="theme-toggle__cycle"
+        data-theme-cycle
+        data-label-prefix={labels.legend}
+        data-label-system={labels.system}
+        data-label-light={labels.light}
+        data-label-dark={labels.dark}
+        aria-label={`${labels.legend}: ${labels.system}`}
+        title={`${labels.legend}: ${labels.system}`}
       >
-        {labels[option]}
+        {themeOptions.map((option) => (
+          <span class="theme-toggle__cycle-icon" data-theme-cycle-icon={option}>
+            <Icon name={themeIcons[option]} size={18} />
+          </span>
+        ))}
       </button>
-    ))}
-  </div>
+    ) : (
+      <div class="theme-toggle__group" role="group" aria-label={labels.legend}>
+        {themeOptions.map((option) => (
+          <button
+            type="button"
+            class="theme-toggle__button"
+            data-theme-option={option}
+            aria-pressed={option === "system" ? "true" : "false"}
+            aria-label={labels[option]}
+            title={labels[option]}
+          >
+            {labels[option]}
+          </button>
+        ))}
+      </div>
+    )
+  }
 </fieldset>
 
 <script is:inline define:vars={{ themeStorageKey }}>
@@ -62,6 +91,14 @@ const labels = themeLabels[locale];
           button.setAttribute("aria-pressed", String(active));
           button.dataset.active = String(active);
         });
+
+        control.querySelectorAll("[data-theme-cycle]").forEach((button) => {
+          const label = button.getAttribute(`data-label-${preference}`) ?? preference;
+          const accessibleLabel = `${button.dataset.labelPrefix}: ${label}`;
+          button.dataset.themePreference = preference;
+          button.setAttribute("aria-label", accessibleLabel);
+          button.setAttribute("title", accessibleLabel);
+        });
       });
     };
 
@@ -90,6 +127,15 @@ const labels = themeLabels[locale];
       control.querySelectorAll("[data-theme-option]").forEach((button) => {
         button.addEventListener("click", () => {
           applyPreference(button.dataset.themeOption ?? "system", true);
+        });
+      });
+
+      control.querySelectorAll("[data-theme-cycle]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const order = ["system", "light", "dark"];
+          const current = readPreference();
+          const next = order[(order.indexOf(current) + 1) % order.length];
+          applyPreference(next, true);
         });
       });
     });

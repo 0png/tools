@@ -1,6 +1,7 @@
 ---
 import "@/styles/global.css";
 
+import CommandSearch from "@/components/CommandSearch.astro";
 import SeoHead from "@/components/SeoHead.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteNavbar from "@/components/SiteNavbar.astro";
@@ -79,6 +80,7 @@ const footerVariant = Astro.props.footerVariant ?? (isHome ? "signature" : "comp
         search={search}
         variant={navbarVariant}
       />
+      <CommandSearch locale={locale} />
       <main id="main-content" class="page-main">
         <slot />
       </main>

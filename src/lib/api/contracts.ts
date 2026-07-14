@@ -60,6 +60,7 @@ export type ToolListQuery = {
   limit?: number;
   locale?: "en" | "zh-Hant";
   page?: number;
+  q?: string;
   sort?: "name" | "sortOrder" | "updatedAt";
   status?: "available" | "beta";
 };

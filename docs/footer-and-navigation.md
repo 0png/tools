@@ -42,6 +42,8 @@ Sidebar 容易讓工具站看起來像後台管理介面，也會壓縮工具工
 3. Theme。
 4. Menu。
 
+Desktop controls 在無法維持既定間距前就切換為 compact header，不等待文字互相重疊。Compact theme control 使用單一圖示按鈕循環 System／Light／Dark，並以 accessible name 回報目前狀態；最窄手機可省略 `/ tools` suffix，但不可移除 `0png`、Search、Theme 或 Menu。
+
 Menu 點擊後開啟暫時性全寬 popover／sheet。它不是 persistent sidebar：
 
 - 關閉後完全移除導覽占位。
@@ -64,9 +66,9 @@ Menu 點擊後開啟暫時性全寬 popover／sheet。它不是 persistent sideb
 
 ### 內頁固定版
 
-- 全寬背景，內容仍限制在 1280px Wide shell。
-- 高度 64–68px。
-- 使用底部 1px Border，不使用大陰影。
+- 保持與首頁相同的浮動面板骨架，內容限制在 1280px Wide shell。
+- 同一 viewport 與語系下，頂部距離、panel 高度、padding、品牌位置與所有控制 baseline 必須和首頁逐像素一致；active 狀態不得因 font-weight 改變其他項目的位置。
+- 可保留 1px Border 與較輕的陰影，但差異只能影響 paint，不得改變 layout geometry。
 - Sticky 只在不遮擋工具內容時啟用；向下捲動可保持原高度，不做反覆縮放。
 
 ### Active 與 Hover

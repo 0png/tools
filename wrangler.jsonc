@@ -1,5 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tools-0png-dev",
-  "compatibility_date": "2026-06-21"
+  "compatibility_date": "2026-06-21",
+  "kv_namespaces": [
+    {
+      "binding": "STATS_KV",
+      "id": "b3c6c38761834f179aef60892f40c1b0",
+      "preview_id": "26e4f5e4b2d046c4a80d0d78840a7ef6"
+    }
+  ]
 }

@@ -9,8 +9,14 @@ export default defineConfig({
   }),
   output: "server",
   site: process.env.PUBLIC_SITE_URL ?? "https://tools.0png.dev",
-  trailingSlash: "always",
+  trailingSlash: "ignore",
   vite: {
+    ssr: {
+      optimizeDeps: {
+        include: [],
+        noDiscovery: true,
+      },
+    },
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
